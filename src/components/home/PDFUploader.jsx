@@ -24,14 +24,14 @@ export default function PDFUploader({ onFiles, multiple = false, title, subtitle
       onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); setOver(false); handle(e.dataTransfer.files); }}
       className={cn(
-        'group relative flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-primary/45 bg-primary/[0.07] px-6 py-12 text-center shadow-[0_18px_50px_-35px_hsl(var(--primary)/0.9)] transition-all duration-200 dark:border-border dark:bg-card',
+        'group relative flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-primary/45 bg-primary/[0.07] px-6 py-12 text-center shadow-[0_18px_50px_-35px_hsl(var(--primary)/0.9)] transition-all duration-200 dark:border-white/15 dark:bg-card dark:shadow-none',
         'before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-primary',
-        'hover:border-primary/50 hover:shadow-[0_8px_30px_-12px_hsl(var(--primary)/0.25)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'hover:border-primary/50 hover:shadow-[0_8px_30px_-12px_hsl(var(--primary)/0.25)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:border-white/25 dark:hover:shadow-none',
         over && 'scale-[1.01] border-primary bg-primary/5',
         className
       )}
     >
-      <div className="grid h-14 w-14 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 group-hover:-translate-y-1">
+      <div className="grid h-14 w-14 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 group-hover:-translate-y-1 dark:shadow-none">
         <Upload className="h-6 w-6" />
       </div>
       <p className="mt-5 text-base font-semibold">{title}</p>

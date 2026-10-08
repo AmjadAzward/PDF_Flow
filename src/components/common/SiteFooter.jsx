@@ -14,7 +14,7 @@ const toolLinks = [
 export default function SiteFooter() {
   return (
     <footer className="px-3 pb-3 sm:px-5 sm:pb-5">
-      <div className="mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-foreground text-background dark:bg-card dark:text-foreground dark:ring-1 dark:ring-border">
+      <div className="mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-foreground text-background dark:bg-card dark:text-foreground dark:ring-1 dark:ring-white/10">
         <div className="grid gap-10 px-6 py-10 sm:px-10 lg:grid-cols-[1.4fr_.6fr] lg:px-12 lg:py-12">
           <div>
             <Logo className="[&>span:first-child]:bg-primary [&>span:first-child]:text-white" />

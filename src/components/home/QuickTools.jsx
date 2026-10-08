@@ -18,11 +18,11 @@ export default function QuickTools({ onPick }) {
   ];
 
   return (
-    <section className="relative mt-20 overflow-hidden rounded-[2rem] bg-foreground p-6 shadow-[0_25px_70px_-35px_hsl(var(--foreground)/0.8)] sm:p-8 dark:bg-card dark:ring-1 dark:ring-border">
-      <div className="absolute -right-12 -top-16 h-40 w-40 rounded-full bg-primary/35 blur-3xl" />
+    <section className="relative mt-20 overflow-hidden rounded-[2rem] bg-foreground p-6 shadow-[0_25px_70px_-35px_hsl(var(--foreground)/0.8)] sm:p-8 dark:bg-card dark:shadow-none dark:ring-1 dark:ring-white/10">
+      <div className="absolute -right-12 -top-16 h-40 w-40 rounded-full bg-primary/35 blur-3xl dark:hidden" />
       <div className="relative flex items-center justify-between gap-4">
         <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-background/65 dark:text-muted-foreground">Quick tools</h2>
-        <span className="h-px flex-1 bg-background/15 dark:bg-border" />
+        <span className="h-px flex-1 bg-background/15 dark:bg-white/10" />
         <span className="font-display text-xl italic text-primary">Pick a flow</span>
       </div>
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -37,8 +37,8 @@ export default function QuickTools({ onPick }) {
             viewport={{ once: true }}
             transition={{ delay: i * 0.04, duration: 0.4 }}
             className={cn(
-              'group relative flex flex-col items-start rounded-2xl border border-background/10 bg-background p-4 text-left text-foreground transition-all duration-200 dark:border-border dark:bg-background',
-              t.soon ? 'cursor-not-allowed opacity-55' : 'hover:-translate-y-0.5 hover:border-primary hover:bg-primary hover:text-primary-foreground hover:shadow-xl'
+              'group relative flex flex-col items-start rounded-2xl border border-background/10 bg-background p-4 text-left text-foreground transition-all duration-200 dark:border-white/10 dark:bg-background',
+              t.soon ? 'cursor-not-allowed opacity-55' : 'hover:-translate-y-0.5 hover:border-primary hover:bg-primary hover:text-primary-foreground hover:shadow-xl dark:hover:border-white/25 dark:hover:bg-white/[0.04] dark:hover:text-foreground dark:hover:shadow-none'
             )}
           >
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-foreground text-background transition-colors group-hover:bg-background group-hover:text-primary dark:bg-muted dark:text-foreground">

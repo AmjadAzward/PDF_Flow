@@ -22,7 +22,7 @@ export default function Home() {
     <div className="min-h-screen bg-background">
       <SiteHeader />
       <main className="relative mx-auto max-w-6xl overflow-hidden px-5 pb-16 pt-14 sm:pt-20">
-        <div className="pointer-events-none absolute left-1/2 top-[-18rem] h-[42rem] w-[42rem] -translate-x-1/2 rounded-full bg-primary/15 blur-3xl dark:bg-primary/5" />
+        <div className="pointer-events-none absolute left-1/2 top-[-18rem] h-[42rem] w-[42rem] -translate-x-1/2 rounded-full bg-primary/15 blur-3xl dark:hidden" />
         <div className="relative mx-auto max-w-5xl">
         <HomeHero onUpload={() => pick()} />
         <motion.div
