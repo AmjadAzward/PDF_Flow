@@ -26,9 +26,9 @@ export default function SiteHeader() {
 
         <span className="hidden h-6 w-px bg-white/15 sm:block" />
 
-        <nav className="hidden min-w-0 items-center gap-0.5 text-[11px] font-medium text-background/65 dark:text-muted-foreground md:flex" aria-label="PDF tools">
+        <nav className="hidden min-w-0 items-center gap-1.5 text-[13px] font-medium text-background/65 dark:text-muted-foreground md:flex lg:gap-2.5" aria-label="PDF tools">
           {tools.map(({ label, to }) => (
-            <Link key={label} className="whitespace-nowrap rounded-lg px-2 py-2 transition-colors hover:bg-white/10 hover:text-background dark:hover:text-foreground lg:px-2.5" to={to}>
+            <Link key={label} className="whitespace-nowrap rounded-lg px-2.5 py-2 transition-colors hover:bg-white/10 hover:text-background dark:hover:text-foreground lg:px-3" to={to}>
               {label}
             </Link>
           ))}
