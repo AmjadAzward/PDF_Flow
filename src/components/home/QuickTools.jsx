@@ -1,0 +1,54 @@
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { ArrowUpRight, Combine, Hash, Minimize2, PenLine, PencilLine, RotateCw, Scissors, Stamp } from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+export default function QuickTools({ onPick }) {
+  const navigate = useNavigate();
+  const tools = [
+    { label: 'Edit PDF', desc: 'Text, images, shapes & drawing', icon: PencilLine, run: () => onPick() },
+    { label: 'Merge', desc: 'Combine files into one', icon: Combine, run: () => navigate('/merge') },
+    { label: 'Split', desc: 'Separate pages or ranges', icon: Scissors, run: () => navigate('/split') },
+    { label: 'Sign', desc: 'Draw or upload a signature', icon: PenLine, run: () => onPick('?tool=signature') },
+    { label: 'Compress', desc: 'Shrink file size', icon: Minimize2, run: () => navigate('/compress') },
+    { label: 'Watermark', desc: 'Stamp text or a logo', icon: Stamp, run: () => navigate('/watermark') },
+    { label: 'Page Numbers', desc: 'Number every page', icon: Hash, run: () => navigate('/page-numbers') },
+    { label: 'Rotate', desc: 'Turn pages around', icon: RotateCw, run: () => navigate('/rotate') },
+  ];
+
+  return (
+    <section className="mt-20">
+      <h2 className="text-center text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground">Quick tools</h2>
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        {tools.map((t, i) => (
+          <motion.button
+            key={t.label}
+            type="button"
+            disabled={t.soon}
+            onClick={t.run}
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: i * 0.04, duration: 0.4 }}
+            className={cn(
+              'group relative flex flex-col items-start rounded-2xl border bg-card p-4 text-left transition-all duration-200',
+              t.soon ? 'cursor-not-allowed opacity-55' : 'hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg'
+            )}
+          >
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-muted text-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">
+              <t.icon className="h-[18px] w-[18px]" strokeWidth={1.75} />
+            </span>
+            <span className="mt-4 text-sm font-semibold">{t.label}</span>
+            <span className="mt-0.5 text-xs text-muted-foreground">{t.desc}</span>
+            {t.soon ? (
+              <span className="absolute right-3 top-3 rounded-full bg-muted px-1.5 text-[10px] font-medium uppercase text-muted-foreground">Soon</span>
+            ) : (
+              <ArrowUpRight className="absolute right-3 top-3 h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+            )}
+          </motion.button>
+        ))}
+      </div>
+    </section>
+  );
+}

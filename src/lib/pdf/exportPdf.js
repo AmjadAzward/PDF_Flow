@@ -1,0 +1,37 @@
+import { PDFDocument, degrees } from 'pdf-lib';
+import { renderElementsToCanvas } from './renderElements';
+import { EXPORT_OVERLAY_SCALE } from './config';
+
+const norm = (a) => ((a % 360) + 360) % 360;
+
+// Stamps the overlay onto the page, compensating for the page's built-in rotation.
+async function stampOverlay(out, pdfPage, page, base) {
+  const canvas = await renderElementsToCanvas(page.elements, page.w, page.h, EXPORT_OVERLAY_SCALE);
+  const png = await out.embedPng(canvas.toDataURL('image/png'));
+  const { x, y, width: cw, height: ch } = pdfPage.getCropBox();
+  const origin = { 0: [x, y], 90: [x + cw, y], 180: [x + cw, y + ch], 270: [x, y + ch] }[base] || [x, y];
+  pdfPage.drawImage(png, { x: origin[0], y: origin[1], width: page.w, height: page.h, rotate: degrees(base) });
+}
+
+// Builds a brand-new PDF from the editor state: page order, rotations and overlays.
+export async function buildPdf(sources, pages) {
+  const out = await PDFDocument.create();
+  const loaded = {};
+  for (const page of pages) {
+    let pdfPage;
+    if (page.srcId) {
+      if (!loaded[page.srcId]) {
+        const src = sources.find((s) => s.id === page.srcId);
+        loaded[page.srcId] = await PDFDocument.load(src.bytes);
+      }
+      [pdfPage] = await out.copyPages(loaded[page.srcId], [page.index]);
+      out.addPage(pdfPage);
+    } else {
+      pdfPage = out.addPage([page.w, page.h]);
+    }
+    const base = norm(pdfPage.getRotation().angle);
+    if (page.elements?.length) await stampOverlay(out, pdfPage, page, base);
+    pdfPage.setRotation(degrees(norm(base + (page.rotation || 0))));
+  }
+  return out.save();
+}
