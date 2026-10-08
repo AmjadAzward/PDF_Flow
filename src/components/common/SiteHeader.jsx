@@ -1,7 +1,20 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { Combine, Hash, Menu, Minimize2, PenLine, PencilLine, RotateCw, Scissors, Stamp } from 'lucide-react';
 import Logo from '@/components/common/Logo';
 import ThemeToggle from '@/components/common/ThemeToggle';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+
+const tools = [
+  { label: 'Edit', mobileLabel: 'Edit PDF', to: '/', icon: PencilLine },
+  { label: 'Merge', to: '/merge', icon: Combine },
+  { label: 'Split', to: '/split', icon: Scissors },
+  { label: 'Sign', to: '/?tool=signature', icon: PenLine },
+  { label: 'Compress', to: '/compress', icon: Minimize2 },
+  { label: 'Watermark', to: '/watermark', icon: Stamp },
+  { label: 'Page Numbers', to: '/page-numbers', icon: Hash },
+  { label: 'Rotate', to: '/rotate', icon: RotateCw },
+];
 
 export default function SiteHeader() {
   return (
@@ -13,14 +26,29 @@ export default function SiteHeader() {
 
         <span className="hidden h-6 w-px bg-white/15 sm:block" />
 
-        <nav className="hidden items-center gap-1 text-xs font-medium text-background/65 dark:text-muted-foreground md:flex" aria-label="PDF tools">
-          <Link className="rounded-lg px-3 py-2 transition-colors hover:bg-white/10 hover:text-background dark:hover:text-foreground" to="/merge">Merge</Link>
-          <Link className="rounded-lg px-3 py-2 transition-colors hover:bg-white/10 hover:text-background dark:hover:text-foreground" to="/split">Split</Link>
-          <Link className="rounded-lg px-3 py-2 transition-colors hover:bg-white/10 hover:text-background dark:hover:text-foreground" to="/compress">Compress</Link>
-          <Link className="rounded-lg px-3 py-2 transition-colors hover:bg-white/10 hover:text-background dark:hover:text-foreground" to="/watermark">Watermark</Link>
+        <nav className="hidden min-w-0 items-center gap-0.5 text-[11px] font-medium text-background/65 dark:text-muted-foreground md:flex" aria-label="PDF tools">
+          {tools.map(({ label, to }) => (
+            <Link key={label} className="whitespace-nowrap rounded-lg px-2 py-2 transition-colors hover:bg-white/10 hover:text-background dark:hover:text-foreground lg:px-2.5" to={to}>
+              {label}
+            </Link>
+          ))}
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button type="button" className="inline-flex h-9 items-center gap-2 rounded-lg px-2.5 text-xs font-medium text-background/70 transition-colors hover:bg-white/10 hover:text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:hidden dark:text-muted-foreground dark:hover:text-foreground">
+                <Menu className="h-4 w-4" /> Tools
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52 rounded-xl p-1.5">
+              {tools.map(({ label, mobileLabel, to, icon: Icon }) => (
+                <DropdownMenuItem key={label} asChild className="cursor-pointer rounded-lg px-3 py-2.5">
+                  <Link to={to}><Icon /> {mobileLabel || label}</Link>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
           <ThemeToggle className="text-background/70 hover:bg-white/10 hover:text-background dark:text-muted-foreground dark:hover:text-foreground" />
         </div>
       </div>
