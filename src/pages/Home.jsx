@@ -21,7 +21,9 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
-      <main className="mx-auto max-w-5xl px-5 pb-24 pt-14 sm:pt-20">
+      <main className="relative mx-auto max-w-6xl overflow-hidden px-5 pb-24 pt-14 sm:pt-20">
+        <div className="pointer-events-none absolute left-1/2 top-[-18rem] h-[42rem] w-[42rem] -translate-x-1/2 rounded-full bg-primary/15 blur-3xl dark:bg-primary/5" />
+        <div className="relative mx-auto max-w-5xl">
         <HomeHero onUpload={() => pick()} />
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -33,6 +35,7 @@ export default function Home() {
         </motion.div>
         <QuickTools onPick={pick} />
         <PrivacyNote className="mx-auto mt-16 max-w-md justify-center text-center" />
+        </div>
       </main>
       <input
         ref={pickerRef}
