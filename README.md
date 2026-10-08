@@ -6,8 +6,8 @@ into one approachable interface while keeping document processing in the browser
 wherever an operation can be performed safely on the client.
 
 > [!IMPORTANT]
-> PDF Flow is in early development. The landing page and local PDF selection are
-> runnable, while the document editing and export tools remain planned work.
+> PDF Flow is in active development. Its core browser-based tools are runnable;
+> the advanced visual editor and account experience remain planned work.
 
 ## Table of contents
 
@@ -129,9 +129,12 @@ As of the current repository version:
 - The directory and module layout has been created.
 - The responsive landing page and local PDF file picker are implemented.
 - The Vite development and production build configuration is operational.
+- Local PDF merge, range extraction, rotation, optimization, watermarking, text
+  stamping, and page numbering are implemented.
+- Selected PDFs can be previewed in the browser before processing.
 - `AuthLayout` provides an initial React layout for account-related pages.
 - `createPageUrl` provides a small page-name-to-URL helper.
-- Most components, hooks, pages, PDF utilities, and configuration files are empty
+- The advanced component-based editor modules and account pages remain
   placeholders.
 - No automated tests or continuous-integration workflow are configured.
 
