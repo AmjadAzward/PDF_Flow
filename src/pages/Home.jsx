@@ -1,7 +1,6 @@
 import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
 import SiteHeader from '@/components/common/SiteHeader';
-import SiteFooter from '@/components/common/SiteFooter';
 import ProcessingModal from '@/components/common/ProcessingModal';
 import HomeHero from '@/components/home/HomeHero';
 import PDFUploader from '@/components/home/PDFUploader';
@@ -36,7 +35,6 @@ export default function Home() {
         <QuickTools onPick={pick} />
         </div>
       </main>
-      <SiteFooter />
       <input
         ref={pickerRef}
         type="file"

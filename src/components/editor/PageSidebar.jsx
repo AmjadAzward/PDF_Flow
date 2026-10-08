@@ -2,7 +2,6 @@ import React from 'react';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { FilePlus2, FileUp } from 'lucide-react';
 import IconButton from '@/components/common/IconButton';
-import PrivacyNote from '@/components/common/PrivacyNote';
 import PageThumbnail from '@/components/editor/PageThumbnail';
 
 export default function PageSidebar({ editor, onAddPdf, onExtract, onNavigate }) {
@@ -46,7 +45,6 @@ export default function PageSidebar({ editor, onAddPdf, onExtract, onNavigate })
           )}
         </Droppable>
       </DragDropContext>
-      <PrivacyNote className="border-t px-4 py-3" />
     </div>
   );
 }

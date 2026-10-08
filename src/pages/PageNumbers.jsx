@@ -7,7 +7,6 @@ import { Slider } from '@/components/ui/slider';
 import { toast } from '@/components/ui/use-toast';
 import SiteHeader from '@/components/common/SiteHeader';
 import ToolPageHeader from '@/components/common/ToolPageHeader';
-import PrivacyNote from '@/components/common/PrivacyNote';
 import ProcessingModal from '@/components/common/ProcessingModal';
 import PDFUploader from '@/components/home/PDFUploader';
 import { openPdfFile, friendlyError } from '@/lib/pdf/openPdfFile';
@@ -149,7 +148,6 @@ export default function PageNumbers() {
             )}
           </div>
         )}
-        <PrivacyNote className="mx-auto mt-12 max-w-md justify-center text-center" />
       </main>
       <ProcessingModal message={message} progress={progress} />
     </div>

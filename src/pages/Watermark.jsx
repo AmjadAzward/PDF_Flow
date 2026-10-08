@@ -7,7 +7,6 @@ import { Slider } from '@/components/ui/slider';
 import { toast } from '@/components/ui/use-toast';
 import SiteHeader from '@/components/common/SiteHeader';
 import ToolPageHeader from '@/components/common/ToolPageHeader';
-import PrivacyNote from '@/components/common/PrivacyNote';
 import ProcessingModal from '@/components/common/ProcessingModal';
 import PDFUploader from '@/components/home/PDFUploader';
 import { openPdfFile, friendlyError } from '@/lib/pdf/openPdfFile';
@@ -98,7 +97,7 @@ export default function Watermark() {
     <div className="min-h-screen bg-background">
       <SiteHeader />
       <main className="mx-auto max-w-2xl px-5 pb-24 pt-14">
-        <ToolPageHeader icon={Stamp} title="Watermark PDF" description="Stamp text or a logo across every page of your document. Processed locally — your file never leaves your device." />
+        <ToolPageHeader icon={Stamp} title="Watermark PDF" description="Stamp text or a logo across every page of your document." />
         {!file ? (
           <PDFUploader title="Drop a PDF here" subtitle="or click to browse your files" onFiles={load} className="mt-10" />
         ) : (
@@ -209,7 +208,6 @@ export default function Watermark() {
             )}
           </div>
         )}
-        <PrivacyNote className="mx-auto mt-12 max-w-md justify-center text-center" />
       </main>
       <ProcessingModal message={message} progress={progress} />
     </div>
