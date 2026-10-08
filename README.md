@@ -6,9 +6,8 @@ into one approachable interface while keeping document processing in the browser
 wherever an operation can be performed safely on the client.
 
 > [!IMPORTANT]
-> PDF Flow is in the early scaffolding stage. The repository contains the planned
-> application structure and an initial authentication layout, but most source and
-> configuration files are placeholders. It is not yet ready to install or run.
+> PDF Flow is in early development. The landing page and local PDF selection are
+> runnable, while the document editing and export tools remain planned work.
 
 ## Table of contents
 
@@ -128,11 +127,12 @@ PDF_Flow/
 As of the current repository version:
 
 - The directory and module layout has been created.
+- The responsive landing page and local PDF file picker are implemented.
+- The Vite development and production build configuration is operational.
 - `AuthLayout` provides an initial React layout for account-related pages.
 - `createPageUrl` provides a small page-name-to-URL helper.
 - Most components, hooks, pages, PDF utilities, and configuration files are empty
   placeholders.
-- Dependencies and npm scripts have not been defined in `package.json`.
 - No automated tests or continuous-integration workflow are configured.
 
 This status section is intentionally explicit so contributors do not mistake the
@@ -140,9 +140,7 @@ scaffold for a working release.
 
 ## Getting started
 
-The project cannot currently be installed because its package manifest and build
-configuration have not been completed. Once the initial application setup lands,
-the expected development workflow will be:
+Install the dependencies and start the local Vite development server:
 
 ```bash
 git clone https://github.com/AmjadAzward/PDF_Flow.git
@@ -151,15 +149,11 @@ npm install
 npm run dev
 ```
 
-The expected production checks will be documented alongside the scripts added to
-`package.json`, typically including:
+Create an optimized production build with:
 
 ```bash
-npm run lint
 npm run build
 ```
-
-Do not rely on these commands until the package configuration is implemented.
 
 ## Development roadmap
 
