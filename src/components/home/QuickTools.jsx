@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Combine, FileImage, FileMinus2, Files, GripVertical, Hash, LockKeyhole, Minimize2, PenLine, PencilLine, RotateCw, Scissors, Stamp } from 'lucide-react';
+import { ArrowUpRight, Combine, Crop, FileCheck2, FileImage, FileMinus2, FileOutput, FileSearch, Files, FileText, FileType2, FormInput, GripVertical, Hash, Image, Layers, LockKeyhole, LockOpen, Minimize2, PaintBucket, PenLine, PencilLine, RotateCw, ScanText, Scale, Scissors, ShieldAlert, Stamp, Wrench } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export default function QuickTools({ onPick }) {
@@ -15,6 +15,9 @@ export default function QuickTools({ onPick }) {
         { label: 'Sign', desc: 'Draw or upload a signature', icon: PenLine, run: () => onPick('?tool=signature') },
         { label: 'Watermark', desc: 'Stamp text or a logo', icon: Stamp, run: () => navigate('/watermark') },
         { label: 'Page Numbers', desc: 'Number every page', icon: Hash, run: () => navigate('/page-numbers') },
+        { label: 'Header & Footer', desc: 'Repeat text on every page', icon: FileOutput, run: () => navigate('/tools/header-footer') },
+        { label: 'Redact PDF', desc: 'Remove sensitive information', icon: ShieldAlert, run: () => onPick('?tool=redact') },
+        { label: 'Fill PDF Forms', desc: 'Complete existing form fields', icon: FormInput, run: () => navigate('/tools/fill-forms') },
       ],
     },
     {
@@ -27,6 +30,8 @@ export default function QuickTools({ onPick }) {
         { label: 'Delete Pages', desc: 'Remove unwanted pages', icon: FileMinus2, run: () => navigate('/delete-pages') },
         { label: 'Reorder Pages', desc: 'Arrange pages your way', icon: GripVertical, run: () => navigate('/reorder-pages') },
         { label: 'Rotate', desc: 'Turn pages around', icon: RotateCw, run: () => navigate('/rotate') },
+        { label: 'Crop PDF', desc: 'Trim page margins', icon: Crop, run: () => navigate('/tools/crop') },
+        { label: 'Background', desc: 'Add color behind pages', icon: PaintBucket, run: () => navigate('/tools/background') },
       ],
     },
     {
@@ -34,6 +39,10 @@ export default function QuickTools({ onPick }) {
       description: 'Create a PDF from other formats',
       tools: [
         { label: 'Images to PDF', desc: 'Combine JPG and PNG files', icon: FileImage, run: () => navigate('/images-to-pdf') },
+        { label: 'PDF to Image', desc: 'Export pages as JPG or PNG', icon: Image, run: () => navigate('/tools/pdf-to-image') },
+        { label: 'PDF to Text', desc: 'Extract readable text', icon: FileText, run: () => navigate('/tools/pdf-to-text') },
+        { label: 'PDF to Word', desc: 'Create a Word-compatible file', icon: FileType2, run: () => navigate('/tools/pdf-to-word') },
+        { label: 'OCR', desc: 'Recognize document text', icon: ScanText, run: () => navigate('/tools/ocr') },
       ],
     },
     {
@@ -42,6 +51,18 @@ export default function QuickTools({ onPick }) {
       tools: [
         { label: 'Compress', desc: 'Shrink file size', icon: Minimize2, run: () => navigate('/compress') },
         { label: 'Protect PDF', desc: 'Secure a PDF with a password', icon: LockKeyhole, run: () => navigate('/protect') },
+        { label: 'Unlock PDF', desc: 'Remove known password protection', icon: LockOpen, run: () => navigate('/tools/unlock') },
+        { label: 'Grayscale PDF', desc: 'Convert pages to black and white', icon: Layers, run: () => navigate('/tools/grayscale') },
+        { label: 'Flatten PDF', desc: 'Make form fields permanent', icon: FileCheck2, run: () => navigate('/tools/flatten') },
+      ],
+    },
+    {
+      title: 'Inspect & maintain',
+      description: 'Review and maintain document files',
+      tools: [
+        { label: 'PDF Metadata', desc: 'Edit document properties', icon: FileSearch, run: () => navigate('/tools/metadata') },
+        { label: 'Compare PDFs', desc: 'Find page-level text differences', icon: Scale, run: () => navigate('/tools/compare') },
+        { label: 'Repair PDF', desc: 'Rebuild a damaged file', icon: Wrench, run: () => navigate('/tools/repair') },
       ],
     },
   ];

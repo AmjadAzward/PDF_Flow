@@ -16,6 +16,7 @@ import ImagesToPdf from '@/pages/ImagesToPdf';
 import PageSelection from '@/pages/PageSelection';
 import Reorder from '@/pages/Reorder';
 import Protect from '@/pages/Protect';
+import AdvancedTool from '@/pages/AdvancedTool';
 import Login from '@/pages/Login';
 import Register from '@/pages/Register';
 import ForgotPassword from '@/pages/ForgotPassword';
@@ -42,6 +43,7 @@ export default function App() {
           <Route path="/delete-pages" element={<PageSelection mode="delete" />} />
           <Route path="/reorder-pages" element={<Reorder />} />
           <Route path="/protect" element={<Protect />} />
+          <Route path="/tools/:toolId" element={<AdvancedTool />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />

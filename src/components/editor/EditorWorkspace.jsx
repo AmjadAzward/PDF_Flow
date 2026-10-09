@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { toast } from '@/components/ui/use-toast';
 import usePDFEditor from '@/hooks/usePDFEditor';
@@ -37,6 +37,10 @@ export default function EditorWorkspace({ docId }) {
   const uploadRef = useRef(null);
   const addPdfRef = useRef(null);
   const { actions, pages, currentIndex, selectedElementId } = editor;
+
+  useEffect(() => {
+    if (editor.status === 'ready' && new URLSearchParams(window.location.search).get('tool') === 'redact') editor.setTool('redact');
+  }, [editor.status, editor.setTool]);
 
   const download = () => exporter.download(pages);
   const preview = async () => { const url = await exporter.preview(pages); if (url) setPreviewUrl(url); };
