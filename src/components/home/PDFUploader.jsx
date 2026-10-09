@@ -3,7 +3,16 @@ import { Upload } from 'lucide-react';
 import { MAX_UPLOAD_SIZE_MB } from '@/lib/pdf/config';
 import { cn } from '@/lib/utils';
 
-export default function PDFUploader({ onFiles, multiple = false, title, subtitle, className }) {
+export default function PDFUploader({
+  onFiles,
+  multiple = false,
+  title,
+  subtitle,
+  className,
+  accept = 'application/pdf,.pdf',
+  hint = `PDF only · up to ${MAX_UPLOAD_SIZE_MB} MB`,
+  icon: Icon = Upload,
+}) {
   const inputRef = useRef(null);
   const [over, setOver] = useState(false);
 
@@ -32,15 +41,15 @@ export default function PDFUploader({ onFiles, multiple = false, title, subtitle
       )}
     >
       <div className="grid h-14 w-14 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 group-hover:-translate-y-1 dark:shadow-none">
-        <Upload className="h-6 w-6" />
+        <Icon className="h-6 w-6" />
       </div>
       <p className="mt-5 text-base font-semibold">{title}</p>
       <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p>
-      <p className="mt-4 text-xs text-muted-foreground">PDF only · up to {MAX_UPLOAD_SIZE_MB} MB</p>
+      <p className="mt-4 text-xs text-muted-foreground">{hint}</p>
       <input
         ref={inputRef}
         type="file"
-        accept="application/pdf,.pdf"
+        accept={accept}
         multiple={multiple}
         className="hidden"
         onClick={(e) => e.stopPropagation()}
