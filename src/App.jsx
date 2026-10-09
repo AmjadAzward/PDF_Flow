@@ -23,6 +23,7 @@ import ForgotPassword from '@/pages/ForgotPassword';
 import ResetPassword from '@/pages/ResetPassword';
 import OAuthConsent from '@/pages/OAuthConsent';
 import SiteFooter from '@/components/common/SiteFooter';
+import GlobalQuickTools from '@/components/common/GlobalQuickTools';
 
 export default function App() {
   return (
@@ -53,6 +54,7 @@ export default function App() {
           </Route>
           <Route path="*" element={<PageNotFound />} />
         </Routes>
+        <GlobalQuickTools />
         <SiteFooter />
       </AuthProvider>
     </BrowserRouter>

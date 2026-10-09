@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import SiteHeader from '@/components/common/SiteHeader';
 import ProcessingModal from '@/components/common/ProcessingModal';
@@ -8,11 +9,15 @@ import QuickTools from '@/components/home/QuickTools';
 import usePDFUpload from '@/hooks/usePDFUpload';
 
 export default function Home() {
+  const location = useLocation();
   const { upload, progress } = usePDFUpload();
   const pickerRef = useRef(null);
   const queryRef = useRef('');
 
-  const pick = (query = '') => {
+  const selectedTool = new URLSearchParams(location.search).get('tool');
+  const selectedQuery = selectedTool ? `?tool=${selectedTool}` : '';
+
+  const pick = (query = selectedQuery) => {
     queryRef.current = query;
     pickerRef.current?.click();
   };
@@ -24,13 +29,13 @@ export default function Home() {
         <div className="pointer-events-none absolute left-1/2 top-[-18rem] h-[42rem] w-[42rem] -translate-x-1/2 rounded-full bg-primary/15 blur-3xl dark:hidden" />
         <div className="relative mx-auto max-w-5xl">
         <HomeHero onUpload={() => pick()} />
-        <motion.div
+        <motion.div id="upload"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           className="mx-auto mt-12 max-w-2xl"
         >
-          <PDFUploader title="Drop your PDF here" subtitle="or click to browse your files" onFiles={([f]) => upload(f)} />
+          <PDFUploader title="Drop your PDF here" subtitle="or click to browse your files" onFiles={([f]) => upload(f, { query: selectedQuery })} />
         </motion.div>
         <QuickTools onPick={pick} />
         </div>

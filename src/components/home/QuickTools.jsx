@@ -6,17 +6,18 @@ import { cn } from '@/lib/utils';
 
 export default function QuickTools({ onPick }) {
   const navigate = useNavigate();
+  const pick = (query = '') => onPick ? onPick(query) : navigate(`/${query}#upload`);
   const sections = [
     {
       title: 'Edit & annotate',
       description: 'Add content and finishing details',
       tools: [
-        { label: 'Edit PDF', desc: 'Text, images, shapes & drawing', icon: PencilLine, run: () => onPick() },
-        { label: 'Sign', desc: 'Draw or upload a signature', icon: PenLine, run: () => onPick('?tool=signature') },
+        { label: 'Edit PDF', desc: 'Text, images, shapes & drawing', icon: PencilLine, run: () => pick() },
+        { label: 'Sign', desc: 'Draw or upload a signature', icon: PenLine, run: () => pick('?tool=signature') },
         { label: 'Watermark', desc: 'Stamp text or a logo', icon: Stamp, run: () => navigate('/watermark') },
         { label: 'Page Numbers', desc: 'Number every page', icon: Hash, run: () => navigate('/page-numbers') },
         { label: 'Header & Footer', desc: 'Repeat text on every page', icon: FileOutput, run: () => navigate('/tools/header-footer') },
-        { label: 'Redact PDF', desc: 'Remove sensitive information', icon: ShieldAlert, run: () => onPick('?tool=redact') },
+        { label: 'Redact PDF', desc: 'Remove sensitive information', icon: ShieldAlert, run: () => pick('?tool=redact') },
         { label: 'Fill PDF Forms', desc: 'Complete existing form fields', icon: FormInput, run: () => navigate('/tools/fill-forms') },
       ],
     },
@@ -68,7 +69,7 @@ export default function QuickTools({ onPick }) {
   ];
 
   return (
-    <section className="mt-20">
+    <section id="quick-tools" className="mt-20 scroll-mt-20">
       <div className="flex items-center justify-between gap-4 px-1">
         <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">PDF tools</h2>
         <span className="h-px flex-1 bg-border" />
