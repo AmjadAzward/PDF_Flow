@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Combine, Hash, Minimize2, PenLine, PencilLine, RotateCw, Scissors, Stamp } from 'lucide-react';
+import { ArrowUpRight, Combine, FileImage, FileMinus2, Files, GripVertical, Hash, LockKeyhole, Minimize2, PenLine, PencilLine, RotateCw, Scissors, Stamp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export default function QuickTools({ onPick }) {
@@ -15,6 +15,11 @@ export default function QuickTools({ onPick }) {
     { label: 'Watermark', desc: 'Stamp text or a logo', icon: Stamp, run: () => navigate('/watermark') },
     { label: 'Page Numbers', desc: 'Number every page', icon: Hash, run: () => navigate('/page-numbers') },
     { label: 'Rotate', desc: 'Turn pages around', icon: RotateCw, run: () => navigate('/rotate') },
+    { label: 'Images to PDF', desc: 'Combine JPG and PNG files', icon: FileImage, run: () => navigate('/images-to-pdf') },
+    { label: 'Extract Pages', desc: 'Save only selected pages', icon: Files, run: () => navigate('/extract-pages') },
+    { label: 'Delete Pages', desc: 'Remove unwanted pages', icon: FileMinus2, run: () => navigate('/delete-pages') },
+    { label: 'Reorder Pages', desc: 'Arrange pages your way', icon: GripVertical, run: () => navigate('/reorder-pages') },
+    { label: 'Protect PDF', desc: 'Secure a PDF with a password', icon: LockKeyhole, run: () => navigate('/protect') },
   ];
 
   return (

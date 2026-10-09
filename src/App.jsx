@@ -12,6 +12,10 @@ import Compress from '@/pages/Compress';
 import Watermark from '@/pages/Watermark';
 import PageNumbers from '@/pages/PageNumbers';
 import Rotate from '@/pages/Rotate';
+import ImagesToPdf from '@/pages/ImagesToPdf';
+import PageSelection from '@/pages/PageSelection';
+import Reorder from '@/pages/Reorder';
+import Protect from '@/pages/Protect';
 import Login from '@/pages/Login';
 import Register from '@/pages/Register';
 import ForgotPassword from '@/pages/ForgotPassword';
@@ -33,6 +37,11 @@ export default function App() {
           <Route path="/watermark" element={<Watermark />} />
           <Route path="/page-numbers" element={<PageNumbers />} />
           <Route path="/rotate" element={<Rotate />} />
+          <Route path="/images-to-pdf" element={<ImagesToPdf />} />
+          <Route path="/extract-pages" element={<PageSelection mode="extract" />} />
+          <Route path="/delete-pages" element={<PageSelection mode="delete" />} />
+          <Route path="/reorder-pages" element={<Reorder />} />
+          <Route path="/protect" element={<Protect />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
