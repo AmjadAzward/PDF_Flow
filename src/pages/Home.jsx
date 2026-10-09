@@ -28,7 +28,7 @@ export default function Home() {
       <main className="relative mx-auto max-w-6xl overflow-hidden px-5 pb-16 pt-14 sm:pt-20">
         <div className="pointer-events-none absolute left-1/2 top-[-18rem] h-[42rem] w-[42rem] -translate-x-1/2 rounded-full bg-primary/15 blur-3xl dark:hidden" />
         <div className="relative mx-auto max-w-5xl">
-        <HomeHero onUpload={() => pick()} />
+        <HomeHero />
         <motion.div id="upload"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
