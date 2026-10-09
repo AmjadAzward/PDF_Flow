@@ -26,23 +26,23 @@ const moreTools = [
 
 export default function SiteHeader() {
   return (
-    <header className="sticky top-0 z-30 px-3 pt-3 sm:px-5">
-      <div className="mx-auto flex h-14 max-w-[95rem] items-center gap-2 rounded-2xl border border-white/10 bg-foreground/95 px-3 text-background shadow-[0_18px_50px_-24px_hsl(var(--foreground)/0.8)] backdrop-blur-xl dark:border-white/10 dark:bg-card/95 dark:text-foreground dark:shadow-none sm:px-4">
+    <header className="sticky top-0 z-30 px-3 pt-2.5 sm:px-5">
+      <div className="mx-auto flex h-12 w-fit max-w-full items-center gap-1 rounded-xl border border-white/10 bg-foreground/95 px-2.5 text-background shadow-[0_18px_50px_-24px_hsl(var(--foreground)/0.8)] backdrop-blur-xl dark:border-white/10 dark:bg-card/95 dark:text-foreground dark:shadow-none sm:px-3">
         <Link to="/" aria-label="PDF Editor home" className="shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <Logo className="[&>span:first-child]:bg-primary [&>span:first-child]:text-white" />
         </Link>
 
         <span className="hidden h-6 w-px bg-white/15 sm:block" />
 
-        <nav className="hidden min-w-0 items-center gap-1 text-xs font-medium text-background/65 dark:text-muted-foreground xl:flex 2xl:gap-1.5 2xl:text-[13px]" aria-label="PDF tools">
+        <nav className="hidden min-w-0 items-center gap-0 text-xs font-medium text-background/65 dark:text-muted-foreground xl:flex 2xl:text-[13px]" aria-label="PDF tools">
           {[...tools, ...moreTools].map(({ label, to }) => (
-            <Link key={label} className="whitespace-nowrap rounded-lg px-2 py-2 transition-colors hover:bg-white/10 hover:text-background dark:hover:text-foreground 2xl:px-2.5" to={to}>
+            <Link key={label} className="whitespace-nowrap rounded-lg px-1.5 py-1.5 transition-colors hover:bg-white/10 hover:text-background dark:hover:text-foreground 2xl:px-2" to={to}>
               {label}
             </Link>
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="flex items-center gap-1">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button type="button" className="inline-flex h-9 items-center gap-2 rounded-lg px-2.5 text-xs font-medium text-background/70 transition-colors hover:bg-white/10 hover:text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary xl:hidden dark:text-muted-foreground dark:hover:text-foreground">
