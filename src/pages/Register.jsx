@@ -8,6 +8,7 @@ import { UserPlus, Mail, Lock, Loader2, CircleCheck } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
 import { toast } from "@/components/ui/use-toast";
 import { safeReturnTo } from "@/lib/authReturnTo";
+import PasswordInput from "@/components/common/PasswordInput";
 
 export default function Register() {
   const [email, setEmail] = useState("");
@@ -113,7 +114,7 @@ export default function Register() {
           <Label htmlFor="email">Email</Label>
           <div className="relative">
             <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
-            <Input
+            <PasswordInput
               id="email"
               type="email"
               autoComplete="email"
@@ -132,7 +133,6 @@ export default function Register() {
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
             <Input
               id="password"
-              type="password"
               autoComplete="new-password"
               placeholder="••••••••"
               value={password}
@@ -146,9 +146,8 @@ export default function Register() {
           <Label htmlFor="confirm">Confirm Password</Label>
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
-            <Input
+            <PasswordInput
               id="confirm"
-              type="password"
               autoComplete="new-password"
               placeholder="••••••••"
               value={confirmPassword}
