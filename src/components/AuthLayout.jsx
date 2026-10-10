@@ -2,20 +2,20 @@ import React from "react";
 
 export default function AuthLayout({ icon: Icon, title, subtitle, footer, children }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
+    <div className="flex h-dvh items-center justify-center overflow-hidden bg-background px-4 py-3 sm:py-5">
       <div className="w-full max-w-md">
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary mb-4">
-            <Icon className="w-7 h-7 text-primary-foreground" aria-hidden="true" />
+        <div className="mb-4 text-center sm:mb-6">
+          <div className="mb-2 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary sm:mb-3 sm:h-12 sm:w-12">
+            <Icon className="h-5 w-5 text-primary-foreground sm:h-6 sm:w-6" aria-hidden="true" />
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">{title}</h1>
-          {subtitle && <p className="text-muted-foreground mt-2">{subtitle}</p>}
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{title}</h1>
+          {subtitle && <p className="mt-1 text-sm text-muted-foreground sm:mt-2">{subtitle}</p>}
         </div>
-        <div className="bg-card rounded-2xl shadow-sm border border-border p-8">
+        <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
           {children}
         </div>
         {footer && (
-          <p className="text-center text-sm text-muted-foreground mt-6">{footer}</p>
+          <p className="mt-3 text-center text-sm text-muted-foreground sm:mt-4">{footer}</p>
         )}
       </div>
     </div>
