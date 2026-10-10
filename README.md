@@ -97,7 +97,7 @@ they can evolve independently.
 
 ```text
 PDF_Flow/
-|-- base44/
+|-- PdfFlow/
 |   |-- config.jsonc              Application service configuration
 |   `-- entities/                 Planned data entity definitions
 |-- src/
