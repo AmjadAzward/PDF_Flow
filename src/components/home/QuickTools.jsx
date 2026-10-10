@@ -19,6 +19,7 @@ export default function QuickTools({ onPick }) {
         { label: 'Header & Footer', desc: 'Repeat text on every page', icon: FileOutput, run: () => navigate('/tools/header-footer') },
         { label: 'Redact PDF', desc: 'Remove sensitive information', icon: ShieldAlert, run: () => pick('?tool=redact') },
         { label: 'Fill PDF Forms', desc: 'Complete existing form fields', icon: FormInput, run: () => navigate('/tools/fill-forms') },
+        { label: 'PDF Metadata', desc: 'Edit document properties', icon: FileSearch, run: () => navigate('/tools/metadata') },
       ],
     },
     {
@@ -58,15 +59,6 @@ export default function QuickTools({ onPick }) {
       ],
     },
     {
-      title: 'Inspect & maintain',
-      description: 'Review and maintain document files',
-      tools: [
-        { label: 'PDF Metadata', desc: 'Edit document properties', icon: FileSearch, run: () => navigate('/tools/metadata') },
-        { label: 'Compare PDFs', desc: 'Find page-level text differences', icon: Scale, run: () => navigate('/tools/compare') },
-        { label: 'Repair PDF', desc: 'Rebuild a damaged file', icon: Wrench, run: () => navigate('/tools/repair') },
-      ],
-    },
-    {
       title: 'Power tools',
       description: 'Unlimited local processing and automation',
       tools: [
@@ -78,6 +70,8 @@ export default function QuickTools({ onPick }) {
         { label: 'Privacy Sanitizer', desc: 'Remove identifying document data', icon: ShieldCheck, run: () => navigate('/tools/sanitize') },
         { label: 'Search & Redact', desc: 'Permanently hide matching text', icon: ShieldAlert, run: () => navigate('/tools/smart-redact') },
         { label: 'Archive-ready PDF', desc: 'Normalize PDF with a report', icon: Archive, run: () => navigate('/tools/pdf-a') },
+        { label: 'Compare PDFs', desc: 'Find page-level text differences', icon: Scale, run: () => navigate('/tools/compare') },
+        { label: 'Repair PDF', desc: 'Rebuild a damaged file', icon: Wrench, run: () => navigate('/tools/repair') },
       ],
     },
   ];
