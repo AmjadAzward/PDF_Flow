@@ -71,9 +71,9 @@ The planned product principles are:
 
 ### Account experience
 
-The repository includes planned pages for registration, login, password recovery,
-password reset, and OAuth consent. Authentication behavior is not implemented in
-the current scaffold.
+Supabase provides registration, login, email verification and password recovery.
+Profiles carry an admin/user role and a Plus/Pro plan; Row Level Security and a
+server-side Edge Function protect privileged account-management operations.
 
 ## Architecture
 
@@ -97,9 +97,7 @@ they can evolve independently.
 
 ```text
 PDF_Flow/
-|-- PdfFlow/
-|   |-- config.jsonc              Application service configuration
-|   `-- entities/                 Planned data entity definitions
+|-- supabase/                     Database migrations and secure Edge Functions
 |-- src/
 |   |-- api/                      API client integration
 |   |-- components/
@@ -132,10 +130,9 @@ As of the current repository version:
 - Local PDF merge, range extraction, rotation, optimization, watermarking, text
   stamping, and page numbering are implemented.
 - Selected PDFs can be previewed in the browser before processing.
-- `AuthLayout` provides an initial React layout for account-related pages.
+- The admin dashboard manages users, roles, plans and password-reset emails.
 - `createPageUrl` provides a small page-name-to-URL helper.
-- The advanced component-based editor modules and account pages remain
-  placeholders.
+- Plus and Pro tool access is enforced through protected application routes.
 - No automated tests or continuous-integration workflow are configured.
 
 This status section is intentionally explicit so contributors do not mistake the
@@ -151,6 +148,17 @@ cd PDF_Flow
 npm install
 npm run dev
 ```
+
+### Supabase authentication setup
+
+1. Create a Supabase project and copy `.env.example` to `.env.local`.
+2. Add the project URL and publishable key to `.env.local`.
+3. Run `supabase/migrations/202610100001_auth_plans.sql` in the Supabase SQL editor.
+4. Register the owner account, then run the final commented SQL statement in the migration with the owner's email to grant admin access.
+5. Deploy the admin function with `supabase functions deploy admin-users`.
+6. Add the local and production `/reset-password` URLs to the Supabase Auth redirect allow list.
+
+The browser receives only the publishable key. User creation, deletion, role changes and plan changes run in the server-side Edge Function using Supabase-managed secrets.
 
 Create an optimized production build with:
 

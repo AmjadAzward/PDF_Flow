@@ -18,7 +18,7 @@ export default function QuickTools({ onPick }) {
         { label: 'Page Numbers', desc: 'Number every page', icon: Hash, run: () => navigate('/page-numbers') },
         { label: 'Header & Footer', desc: 'Repeat text on every page', icon: FileOutput, run: () => navigate('/tools/header-footer') },
         { label: 'Redact PDF', desc: 'Remove sensitive information', icon: ShieldAlert, run: () => pick('?tool=redact') },
-        { label: 'Fill PDF Forms', desc: 'Complete existing form fields', icon: FormInput, run: () => navigate('/tools/fill-forms') },
+        { label: 'Fill PDF Forms', desc: 'Complete existing form fields', icon: FormInput, pro: true, run: () => navigate('/tools/fill-forms') },
         { label: 'PDF Metadata', desc: 'Edit document properties', icon: FileSearch, run: () => navigate('/tools/metadata') },
       ],
     },
@@ -43,8 +43,8 @@ export default function QuickTools({ onPick }) {
         { label: 'Images to PDF', desc: 'Combine JPG and PNG files', icon: FileImage, run: () => navigate('/images-to-pdf') },
         { label: 'PDF to Image', desc: 'Export pages as JPG or PNG', icon: Image, run: () => navigate('/tools/pdf-to-image') },
         { label: 'PDF to Text', desc: 'Extract readable text', icon: FileText, run: () => navigate('/tools/pdf-to-text') },
-        { label: 'PDF to Word', desc: 'Create a Word-compatible file', icon: FileType2, run: () => navigate('/tools/pdf-to-word') },
-        { label: 'OCR', desc: 'Recognize document text', icon: ScanText, run: () => navigate('/tools/ocr') },
+        { label: 'PDF to Word', desc: 'Create a Word-compatible file', icon: FileType2, pro: true, run: () => navigate('/tools/pdf-to-word') },
+        { label: 'OCR', desc: 'Recognize document text', icon: ScanText, pro: true, run: () => navigate('/tools/ocr') },
       ],
     },
     {
@@ -55,23 +55,23 @@ export default function QuickTools({ onPick }) {
         { label: 'Protect PDF', desc: 'Secure a PDF with a password', icon: LockKeyhole, run: () => navigate('/protect') },
         { label: 'Unlock PDF', desc: 'Remove known password protection', icon: LockOpen, run: () => navigate('/tools/unlock') },
         { label: 'Grayscale PDF', desc: 'Convert pages to black and white', icon: Layers, run: () => navigate('/tools/grayscale') },
-        { label: 'Flatten PDF', desc: 'Make form fields permanent', icon: FileCheck2, run: () => navigate('/tools/flatten') },
+        { label: 'Flatten PDF', desc: 'Make form fields permanent', icon: FileCheck2, pro: true, run: () => navigate('/tools/flatten') },
       ],
     },
     {
-      title: 'Power tools',
-      description: 'Unlimited local processing and automation',
+      title: 'Pro tools',
+      description: 'Advanced local processing and automation',
       tools: [
-        { label: 'Batch Processing', desc: 'Process multiple PDFs together', icon: ListChecks, run: () => navigate('/tools/batch') },
-        { label: 'Workflow Builder', desc: 'Run a reusable cleanup sequence', icon: Workflow, run: () => navigate('/tools/workflow') },
-        { label: 'Searchable PDF OCR', desc: 'Add a searchable text layer', icon: ScanText, run: () => navigate('/tools/searchable-ocr') },
-        { label: 'Scan to PDF', desc: 'Capture pages with your camera', icon: Camera, run: () => navigate('/scan-to-pdf') },
-        { label: 'PDF to CSV', desc: 'Export text for spreadsheets', icon: FileSpreadsheet, run: () => navigate('/tools/pdf-to-csv') },
-        { label: 'Privacy Sanitizer', desc: 'Remove identifying document data', icon: ShieldCheck, run: () => navigate('/tools/sanitize') },
-        { label: 'Search & Redact', desc: 'Permanently hide matching text', icon: ShieldAlert, run: () => navigate('/tools/smart-redact') },
-        { label: 'Archive-ready PDF', desc: 'Normalize PDF with a report', icon: Archive, run: () => navigate('/tools/pdf-a') },
-        { label: 'Compare PDFs', desc: 'Find page-level text differences', icon: Scale, run: () => navigate('/tools/compare') },
-        { label: 'Repair PDF', desc: 'Rebuild a damaged file', icon: Wrench, run: () => navigate('/tools/repair') },
+        { label: 'Batch Processing', desc: 'Process multiple PDFs together', icon: ListChecks, pro: true, run: () => navigate('/tools/batch') },
+        { label: 'Workflow Builder', desc: 'Run a reusable cleanup sequence', icon: Workflow, pro: true, run: () => navigate('/tools/workflow') },
+        { label: 'Searchable PDF OCR', desc: 'Add a searchable text layer', icon: ScanText, pro: true, run: () => navigate('/tools/searchable-ocr') },
+        { label: 'Scan to PDF', desc: 'Capture pages with your camera', icon: Camera, pro: true, run: () => navigate('/scan-to-pdf') },
+        { label: 'PDF to CSV', desc: 'Export text for spreadsheets', icon: FileSpreadsheet, pro: true, run: () => navigate('/tools/pdf-to-csv') },
+        { label: 'Privacy Sanitizer', desc: 'Remove identifying document data', icon: ShieldCheck, pro: true, run: () => navigate('/tools/sanitize') },
+        { label: 'Search & Redact', desc: 'Permanently hide matching text', icon: ShieldAlert, pro: true, run: () => navigate('/tools/smart-redact') },
+        { label: 'Archive-ready PDF', desc: 'Normalize PDF with a report', icon: Archive, pro: true, run: () => navigate('/tools/pdf-a') },
+        { label: 'Compare PDFs', desc: 'Find page-level text differences', icon: Scale, pro: true, run: () => navigate('/tools/compare') },
+        { label: 'Repair PDF', desc: 'Rebuild a damaged file', icon: Wrench, pro: true, run: () => navigate('/tools/repair') },
       ],
     },
   ];
@@ -120,6 +120,7 @@ export default function QuickTools({ onPick }) {
                   <span className="mt-3 text-sm font-semibold">{tool.label}</span>
                   <span className="mt-0.5 text-xs text-muted-foreground transition-colors group-hover:text-primary-foreground/75">{tool.desc}</span>
                   <ArrowUpRight className="absolute right-3 top-3 h-4 w-4 text-primary opacity-0 transition-opacity group-hover:text-primary-foreground group-hover:opacity-100" />
+                  {tool.pro && <span className="absolute right-3 top-3 rounded-full bg-primary px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-primary-foreground group-hover:opacity-0">Pro</span>}
                 </button>
               ))}
             </div>

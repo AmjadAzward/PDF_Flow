@@ -1,0 +1,46 @@
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' };
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  try {
+    const url = Deno.env.get('SUPABASE_URL')!;
+    const secret = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const anon = Deno.env.get('SUPABASE_ANON_KEY')!;
+    const authorization = req.headers.get('Authorization') || '';
+    const admin = createClient(url, secret, { auth: { autoRefreshToken: false, persistSession: false } });
+    const token = authorization.replace(/^Bearer\s+/i, '');
+    const { data: caller } = await admin.auth.getUser(token);
+    if (!caller.user) throw new Error('Unauthorized');
+    const { data: profile } = await admin.from('profiles').select('role,status').eq('id', caller.user.id).single();
+    if (profile?.role !== 'admin' || profile?.status !== 'active') throw new Error('Admin access required');
+
+    const body = await req.json();
+    if (body.action === 'list') {
+      const { data: authData, error } = await admin.auth.admin.listUsers({ perPage: 1000 }); if (error) throw error;
+      const { data: profiles } = await admin.from('profiles').select('*');
+      const byId = new Map((profiles || []).map((item) => [item.id, item]));
+      return json({ users: authData.users.map((user) => ({ email: user.email, status: user.banned_until ? 'suspended' : 'active', ...byId.get(user.id), id: user.id })) });
+    }
+    if (body.action === 'create') {
+      const { data, error } = await admin.auth.admin.createUser({ email: body.email, password: body.password, email_confirm: true }); if (error) throw error;
+      await admin.from('profiles').upsert({ id: data.user.id, email: body.email, role: body.role || 'user', plan: body.plan || 'plus', status: 'active' });
+      return json({ user: data.user });
+    }
+    if (body.action === 'update') {
+      const changes: Record<string, string> = {}; if (body.role) changes.role = body.role; if (body.plan) changes.plan = body.plan; if (body.status) changes.status = body.status;
+      const { error } = await admin.from('profiles').update(changes).eq('id', body.id); if (error) throw error;
+      if (body.status) await admin.auth.admin.updateUserById(body.id, { ban_duration: body.status === 'suspended' ? '876000h' : 'none' });
+      return json({ ok: true });
+    }
+    if (body.action === 'reset') {
+      const client = createClient(url, anon); const { error } = await client.auth.resetPasswordForEmail(body.email, { redirectTo: `${req.headers.get('origin') || ''}/reset-password` }); if (error) throw error;
+      return json({ ok: true });
+    }
+    if (body.action === 'delete') { const { error } = await admin.auth.admin.deleteUser(body.id); if (error) throw error; return json({ ok: true }); }
+    throw new Error('Unknown action');
+  } catch (error) { return json({ error: error.message }, 400); }
+});
+
+function json(data: unknown, status = 200) { return new Response(JSON.stringify(data), { status, headers: { ...cors, 'Content-Type': 'application/json' } }); }
