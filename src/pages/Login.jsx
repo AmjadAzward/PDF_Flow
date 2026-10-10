@@ -62,7 +62,7 @@ export default function Login() {
           <Label htmlFor="email">Email</Label>
           <div className="relative">
             <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
-            <PasswordInput
+            <Input
               id="email"
               type="email"
               autoComplete="email"
@@ -84,7 +84,7 @@ export default function Login() {
           </div>
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
-            <Input
+            <PasswordInput
               id="password"
               autoComplete="current-password"
               placeholder="••••••••"
