@@ -1,6 +1,6 @@
 import React from 'react';
 import ThemeToggle from '@/components/common/ThemeToggle';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { LogIn, LogOut, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
 import {
@@ -17,6 +17,11 @@ import {
 
 export default function SiteHeader() {
   const { isAdmin, isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login', { replace: true });
+  };
   return (
     <>
       <div className="absolute right-5 top-5 z-40 flex items-center gap-1 rounded-xl border border-primary bg-primary p-1 shadow-xl shadow-primary/25">
@@ -31,7 +36,7 @@ export default function SiteHeader() {
             </AlertDialogHeader>
             <AlertDialogFooter className="mt-2">
               <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={logout}>Log out</AlertDialogAction>
+              <AlertDialogAction onClick={handleLogout}>Log out</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog> : <Link to="/login" aria-label="Log in" className="grid h-9 w-9 place-items-center rounded-lg text-white hover:bg-white/15"><LogIn className="h-[18px] w-[18px]" /></Link>}
