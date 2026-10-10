@@ -18,7 +18,16 @@ export default function Admin() {
   const [form, setForm] = useState(emptyForm);
   const call = useCallback(async (action, payload = {}) => {
     const { data, error } = await supabase.functions.invoke('admin-users', { body: { action, ...payload } });
-    if (error) throw error;
+    if (error) {
+      let message = error.message;
+      try {
+        const details = await error.context?.json();
+        message = details?.error || message;
+      } catch {
+        // Keep the SDK error when the response has no JSON body.
+      }
+      throw new Error(message);
+    }
     if (data?.error) throw new Error(data.error);
     return data;
   }, []);
