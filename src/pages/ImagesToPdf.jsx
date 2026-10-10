@@ -9,7 +9,7 @@ import PDFUploader from '@/components/home/PDFUploader';
 import { imagesToPdf } from '@/lib/pdf/extraTools';
 import { downloadBytes, formatBytes } from '@/lib/pdf/utils';
 
-export default function ImagesToPdf() {
+export default function ImagesToPdf({ scanMode = false }) {
   const [files, setFiles] = useState([]);
   const [message, setMessage] = useState(null);
   const [progress, setProgress] = useState(null);
@@ -23,7 +23,7 @@ export default function ImagesToPdf() {
   return (
     <div className="min-h-screen bg-background"><SiteHeader />
       <main className="mx-auto max-w-2xl px-5 pb-24 pt-14">
-        <ToolPageHeader icon={ImagePlus} title="Images to PDF" description="Turn JPG and PNG images into one PDF in the order you select them." />
+        <ToolPageHeader icon={ImagePlus} title={scanMode ? 'Scan to PDF' : 'Images to PDF'} description={scanMode ? 'Capture document pages with your camera and combine them into one PDF.' : 'Turn JPG and PNG images into one PDF in the order you select them.'} />
         <PDFUploader
           multiple
           title={files.length ? 'Add more images' : 'Drop images here'}
@@ -31,6 +31,7 @@ export default function ImagesToPdf() {
           accept="image/jpeg,image/png,.jpg,.jpeg,.png"
           hint="JPG and PNG only"
           icon={ImagePlus}
+          capture={scanMode ? 'environment' : undefined}
           onFiles={add}
           className="mt-10"
         />

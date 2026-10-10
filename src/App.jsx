@@ -40,6 +40,7 @@ export default function App() {
           <Route path="/page-numbers" element={<PageNumbers />} />
           <Route path="/rotate" element={<Rotate />} />
           <Route path="/images-to-pdf" element={<ImagesToPdf />} />
+          <Route path="/scan-to-pdf" element={<ImagesToPdf scanMode />} />
           <Route path="/extract-pages" element={<PageSelection mode="extract" />} />
           <Route path="/delete-pages" element={<PageSelection mode="delete" />} />
           <Route path="/reorder-pages" element={<Reorder />} />

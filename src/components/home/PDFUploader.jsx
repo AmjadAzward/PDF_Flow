@@ -12,6 +12,7 @@ export default function PDFUploader({
   accept = 'application/pdf,.pdf',
   hint = `PDF only · up to ${MAX_UPLOAD_SIZE_MB} MB`,
   icon: Icon = Upload,
+  capture,
 }) {
   const inputRef = useRef(null);
   const [over, setOver] = useState(false);
@@ -50,6 +51,7 @@ export default function PDFUploader({
         ref={inputRef}
         type="file"
         accept={accept}
+        capture={capture}
         multiple={multiple}
         className="hidden"
         onClick={(e) => e.stopPropagation()}

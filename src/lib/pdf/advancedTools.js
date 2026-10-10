@@ -49,6 +49,34 @@ async function extractText(bytes) {
   return pages;
 }
 
+async function searchableOcr(bytes) {
+  const pages = await renderPages(bytes);
+  const worker = await createWorker('eng');
+  const output = await PDFDocument.create();
+  const font = await output.embedFont(StandardFonts.Helvetica);
+  try {
+    for (const { canvas, width, height } of pages) {
+      const result = await worker.recognize(canvas);
+      const image = await output.embedJpg(canvas.toDataURL('image/jpeg', 0.9));
+      const page = output.addPage([width, height]);
+      page.drawImage(image, { x: 0, y: 0, width, height });
+      const words = result.data.text.replace(/\s+/g, ' ').trim().match(/.{1,90}(?:\s|$)/g) || [];
+      words.slice(0, 120).forEach((line, index) => page.drawText(line.trim(), { x: 8, y: Math.max(4, height - 12 - index * 7), size: 6, font, opacity: 0 }));
+    }
+  } finally { await worker.terminate(); }
+  return output.save();
+}
+
+async function cleanPdf(input, settings = {}) {
+  const pdf = await PDFDocument.load(input, { ignoreEncryption: settings.repair });
+  if (settings.sanitize) {
+    pdf.setTitle(''); pdf.setAuthor(''); pdf.setSubject(''); pdf.setKeywords([]);
+    pdf.setProducer('PdfFlow'); pdf.setCreator('PdfFlow');
+  }
+  if (settings.flatten) { try { pdf.getForm().flatten(); } catch { /* no form */ } }
+  return pdf.save({ useObjectStreams: true });
+}
+
 export async function runAdvancedTool(id, files, options = {}) {
   const file = files[0];
   const bytes = new Uint8Array(await file.arrayBuffer());
@@ -90,6 +118,42 @@ export async function runAdvancedTool(id, files, options = {}) {
     return { data: new Blob([recognized.join('\n\n')], { type: 'text/plain;charset=utf-8' }), name: `${base}-ocr.txt`, mime: 'text/plain' };
   }
 
+  if (id === 'searchable-ocr') return { data: await searchableOcr(bytes), name: `${base}-searchable.pdf` };
+
+  if (id === 'pdf-to-csv') {
+    const pages = await extractText(bytes);
+    const escape = (value) => `"${String(value).replace(/"/g, '""')}"`;
+    const csv = ['Page,Text', ...pages.map((text, index) => `${index + 1},${escape(text)}`)].join('\r\n');
+    return { data: new Blob([csv], { type: 'text/csv;charset=utf-8' }), name: `${base}.csv`, mime: 'text/csv' };
+  }
+
+  if (id === 'batch' || id === 'workflow') {
+    const entries = [];
+    for (const item of files) {
+      const input = new Uint8Array(await item.arrayBuffer());
+      const settings = id === 'batch'
+        ? { [options.operation || 'sanitize']: true, flatten: options.operation === 'sanitize' }
+        : { sanitize: options.sanitize !== false, flatten: options.flatten !== false, repair: options.repair !== false };
+      entries.push({ name: `${item.name.replace(/\.pdf$/i, '')}-processed.pdf`, data: new Uint8Array(await cleanPdf(input, settings)) });
+    }
+    return { data: createZip(entries), name: `${id}-results.zip`, mime: 'application/zip' };
+  }
+
+  if (id === 'smart-redact') {
+    if (!options.term?.trim()) throw new Error('Enter text to redact.');
+    const source = await loadPdfJs(bytes); const output = await PDFDocument.create(); const needle = options.term.trim().toLowerCase();
+    for (let number = 1; number <= source.numPages; number += 1) {
+      const page = await source.getPage(number); const viewport = page.getViewport({ scale: 1.5 });
+      const canvas = document.createElement('canvas'); canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
+      const context = canvas.getContext('2d', { alpha: false }); await page.render({ canvasContext: context, viewport }).promise;
+      const content = await page.getTextContent(); context.fillStyle = '#000';
+      content.items.forEach((item) => { if (!item.str.toLowerCase().includes(needle)) return; const tx = pdfjsLib.Util.transform(viewport.transform, item.transform); const h = Math.max(8, Math.hypot(tx[2], tx[3])); const w = Math.max(12, item.width * viewport.scale); context.fillRect(tx[4] - 2, tx[5] - h - 2, w + 4, h + 4); });
+      const image = await output.embedJpg(canvas.toDataURL('image/jpeg', 0.94)); const outPage = output.addPage([viewport.width, viewport.height]); outPage.drawImage(image, { x: 0, y: 0, width: viewport.width, height: viewport.height });
+      page.cleanup();
+    }
+    await source.destroy(); return { data: await output.save(), name: `${base}-redacted.pdf` };
+  }
+
   if (['pdf-to-text', 'pdf-to-word'].includes(id)) {
     const pages = await extractText(bytes);
     const text = pages.map((page, index) => `Page ${index + 1}\n${page}`).join('\n\n');
@@ -117,7 +181,13 @@ export async function runAdvancedTool(id, files, options = {}) {
     const [left, right] = await Promise.all([extractText(bytes), extractText(other)]);
     const lines = [`PDF comparison`, `${file.name}: ${left.length} pages`, `${files[1].name}: ${right.length} pages`, ''];
     const count = Math.max(left.length, right.length);
-    for (let i = 0; i < count; i += 1) lines.push(`Page ${i + 1}: ${left[i] === right[i] ? 'No text differences' : 'Different'}`);
+    for (let i = 0; i < count; i += 1) {
+      if (left[i] === right[i]) { lines.push(`Page ${i + 1}: No text differences`); continue; }
+      const leftWords = new Set((left[i] || '').split(/\s+/).filter(Boolean)); const rightWords = new Set((right[i] || '').split(/\s+/).filter(Boolean));
+      const removed = [...leftWords].filter((word) => !rightWords.has(word)).slice(0, 40);
+      const added = [...rightWords].filter((word) => !leftWords.has(word)).slice(0, 40);
+      lines.push(`Page ${i + 1}: Different`, `  Removed: ${removed.join(' ') || '—'}`, `  Added: ${added.join(' ') || '—'}`);
+    }
     return { data: new Blob([lines.join('\n')], { type: 'text/plain' }), name: 'pdf-comparison.txt', mime: 'text/plain' };
   }
 
@@ -142,6 +212,15 @@ export async function runAdvancedTool(id, files, options = {}) {
     const form = pdf.getForm();
     form.getFields().forEach((field) => { if (typeof field.setText === 'function') field.setText(options.value || ''); });
     form.updateFieldAppearances();
+  } else if (id === 'sanitize') {
+    pdf.setTitle(''); pdf.setAuthor(''); pdf.setSubject(''); pdf.setKeywords([]); pdf.setCreator('PdfFlow'); pdf.setProducer('PdfFlow');
+    try { pdf.getForm().flatten(); } catch { /* no form fields */ }
+  } else if (id === 'pdf-a') {
+    pdf.setProducer('PdfFlow archive-ready export'); pdf.setCreator('PdfFlow');
+    pdf.setKeywords(['archive-ready', 'PdfFlow']);
+    const normalized = await pdf.save({ useObjectStreams: true });
+    const report = new TextEncoder().encode('PdfFlow archive compatibility report\nMetadata normalized: yes\nStructure rebuilt: yes\nFormal PDF/A certification: not claimed\n');
+    return { data: createZip([{ name: `${base}-archive-ready.pdf`, data: normalized }, { name: 'compatibility-report.txt', data: report }]), name: `${base}-archive-ready.zip`, mime: 'application/zip' };
   }
   return { data: await pdf.save(), name: `${base}-${id}.pdf` };
 }

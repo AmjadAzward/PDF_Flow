@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Combine, Crop, FileCheck2, FileImage, FileMinus2, FileOutput, FileSearch, Files, FileText, FileType2, FormInput, GripVertical, Hash, Image, Layers, LockKeyhole, LockOpen, Minimize2, PaintBucket, PenLine, PencilLine, RotateCw, ScanText, Scale, Scissors, ShieldAlert, Stamp, Wrench } from 'lucide-react';
+import { Archive, ArrowUpRight, Camera, Combine, Crop, FileCheck2, FileImage, FileMinus2, FileOutput, FileSearch, FileSpreadsheet, Files, FileText, FileType2, FormInput, GripVertical, Hash, Image, Layers, ListChecks, LockKeyhole, LockOpen, Minimize2, PaintBucket, PenLine, PencilLine, RotateCw, ScanText, Scale, Scissors, ShieldAlert, ShieldCheck, Stamp, Workflow, Wrench } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export default function QuickTools({ onPick }) {
@@ -66,6 +66,20 @@ export default function QuickTools({ onPick }) {
         { label: 'Repair PDF', desc: 'Rebuild a damaged file', icon: Wrench, run: () => navigate('/tools/repair') },
       ],
     },
+    {
+      title: 'Power tools',
+      description: 'Unlimited local processing and automation',
+      tools: [
+        { label: 'Batch Processing', desc: 'Process multiple PDFs together', icon: ListChecks, run: () => navigate('/tools/batch') },
+        { label: 'Workflow Builder', desc: 'Run a reusable cleanup sequence', icon: Workflow, run: () => navigate('/tools/workflow') },
+        { label: 'Searchable PDF OCR', desc: 'Add a searchable text layer', icon: ScanText, run: () => navigate('/tools/searchable-ocr') },
+        { label: 'Scan to PDF', desc: 'Capture pages with your camera', icon: Camera, run: () => navigate('/scan-to-pdf') },
+        { label: 'PDF to CSV', desc: 'Export text for spreadsheets', icon: FileSpreadsheet, run: () => navigate('/tools/pdf-to-csv') },
+        { label: 'Privacy Sanitizer', desc: 'Remove identifying document data', icon: ShieldCheck, run: () => navigate('/tools/sanitize') },
+        { label: 'Search & Redact', desc: 'Permanently hide matching text', icon: ShieldAlert, run: () => navigate('/tools/smart-redact') },
+        { label: 'Archive-ready PDF', desc: 'Normalize PDF with a report', icon: Archive, run: () => navigate('/tools/pdf-a') },
+      ],
+    },
   ];
 
   return (
@@ -85,7 +99,7 @@ export default function QuickTools({ onPick }) {
             transition={{ delay: sectionIndex * 0.06, duration: 0.4 }}
             className={cn(
               'flex h-full w-full flex-col rounded-[1.75rem] border bg-foreground p-5 text-background shadow-[0_22px_55px_-36px_hsl(var(--foreground)/0.75)] dark:bg-card dark:text-foreground dark:shadow-none dark:ring-1 dark:ring-white/5',
-              sectionIndex === sections.length - 1 && 'lg:col-span-2'
+              sections.length % 2 === 1 && sectionIndex === sections.length - 1 && 'lg:col-span-2'
             )}
           >
             <div className="mb-4 border-b border-background/10 pb-4 dark:border-white/10">
@@ -94,7 +108,7 @@ export default function QuickTools({ onPick }) {
             </div>
             <div className={cn(
               'grid flex-1 grid-cols-1 gap-2 sm:grid-cols-2',
-              sectionIndex === sections.length - 1 && 'lg:grid-cols-3'
+              sections.length % 2 === 1 && sectionIndex === sections.length - 1 && 'lg:grid-cols-3'
             )}>
               {section.tools.map((tool, toolIndex) => (
                 <button
@@ -103,7 +117,7 @@ export default function QuickTools({ onPick }) {
                   onClick={tool.run}
                   className={cn(
                     'group relative flex min-h-28 flex-col items-start rounded-2xl border border-background/10 bg-background p-4 text-left text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-primary hover:bg-primary hover:text-primary-foreground hover:shadow-lg dark:border-white/10 dark:hover:border-white/25 dark:hover:bg-white/[0.04] dark:hover:text-foreground dark:hover:shadow-none',
-                    section.tools.length % 2 === 1 && toolIndex === section.tools.length - 1 && sectionIndex !== sections.length - 1 && 'sm:col-span-2'
+                    section.tools.length % 2 === 1 && toolIndex === section.tools.length - 1 && !(sections.length % 2 === 1 && sectionIndex === sections.length - 1) && 'sm:col-span-2'
                   )}
                 >
                   <span className="grid h-9 w-9 place-items-center rounded-xl bg-foreground text-background transition-colors group-hover:bg-background group-hover:text-primary dark:bg-muted dark:text-foreground">
