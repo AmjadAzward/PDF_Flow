@@ -41,7 +41,7 @@ export function AuthProvider({ children }) {
   return <AuthContext.Provider value={{
     user, profile, session, isAuthenticated: Boolean(session), isLoadingAuth,
     authChecked: !isLoadingAuth, configured: isSupabaseConfigured,
-    isAdmin: profile?.role === 'admin', plan: profile?.role === 'admin' ? 'pro' : profile?.plan || 'plus',
+    isAdmin: profile?.role === 'admin', plan: 'pro',
     logout, checkUserAuth, refreshProfile: () => loadProfile(session?.user),
   }}>{children}</AuthContext.Provider>;
 }

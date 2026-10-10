@@ -25,11 +25,11 @@ Deno.serve(async (req) => {
     }
     if (body.action === 'create') {
       const { data, error } = await admin.auth.admin.createUser({ email: body.email, password: body.password, email_confirm: true }); if (error) throw error;
-      await admin.from('profiles').upsert({ id: data.user.id, email: body.email, role: body.role || 'user', plan: body.plan || 'plus', status: 'active' });
+      await admin.from('profiles').upsert({ id: data.user.id, email: body.email, role: body.role || 'user', plan: 'pro', status: 'active' });
       return json({ user: data.user });
     }
     if (body.action === 'update') {
-      const changes: Record<string, string> = {}; if (body.role) changes.role = body.role; if (body.plan) changes.plan = body.plan; if (body.status) changes.status = body.status;
+      const changes: Record<string, string> = {}; if (body.role) changes.role = body.role; if (body.status) changes.status = body.status;
       const { error } = await admin.from('profiles').update(changes).eq('id', body.id); if (error) throw error;
       if (body.status) await admin.auth.admin.updateUserById(body.id, { ban_duration: body.status === 'suspended' ? '876000h' : 'none' });
       return json({ ok: true });

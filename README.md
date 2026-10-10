@@ -72,8 +72,9 @@ The planned product principles are:
 ### Account experience
 
 Supabase provides registration, login, email verification and password recovery.
-Profiles carry an admin/user role and a Plus/Pro plan; Row Level Security and a
-server-side Edge Function protect privileged account-management operations.
+Every account receives the complete PdfFlow toolset. Profiles carry an admin or
+user role, while Row Level Security and a server-side Edge Function protect
+privileged account-management operations.
 
 ## Architecture
 
@@ -130,9 +131,9 @@ As of the current repository version:
 - Local PDF merge, range extraction, rotation, optimization, watermarking, text
   stamping, and page numbering are implemented.
 - Selected PDFs can be previewed in the browser before processing.
-- The admin dashboard manages users, roles, plans and password-reset emails.
+- The admin dashboard creates accounts and manages roles, status, and password-reset emails.
 - `createPageUrl` provides a small page-name-to-URL helper.
-- Plus and Pro tool access is enforced through protected application routes.
+- Authenticated users receive access to the complete toolset.
 - No automated tests or continuous-integration workflow are configured.
 
 This status section is intentionally explicit so contributors do not mistake the

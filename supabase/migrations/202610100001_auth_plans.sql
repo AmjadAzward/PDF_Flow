@@ -1,5 +1,5 @@
 create type public.app_role as enum ('admin', 'user');
-create type public.app_plan as enum ('plus', 'pro');
+create type public.app_plan as enum ('pro');
 create type public.account_status as enum ('active', 'suspended', 'invited');
 
 create table public.profiles (
@@ -7,7 +7,7 @@ create table public.profiles (
   email text not null,
   display_name text,
   role public.app_role not null default 'user',
-  plan public.app_plan not null default 'plus',
+  plan public.app_plan not null default 'pro',
   status public.account_status not null default 'active',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()

@@ -59,7 +59,7 @@ export default function QuickTools({ onPick }) {
       ],
     },
     {
-      title: 'Pro tools',
+      title: 'Advanced tools',
       description: 'Advanced local processing and automation',
       tools: [
         { label: 'Batch Processing', desc: 'Process multiple PDFs together', icon: ListChecks, pro: true, run: () => navigate('/tools/batch') },
@@ -120,7 +120,6 @@ export default function QuickTools({ onPick }) {
                   <span className="mt-3 text-sm font-semibold">{tool.label}</span>
                   <span className="mt-0.5 text-xs text-muted-foreground transition-colors group-hover:text-primary-foreground/75">{tool.desc}</span>
                   <ArrowUpRight className="absolute right-3 top-3 h-4 w-4 text-primary opacity-0 transition-opacity group-hover:text-primary-foreground group-hover:opacity-100" />
-                  {tool.pro && <span className="absolute right-3 top-3 rounded-full bg-primary px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-primary-foreground group-hover:opacity-0">Pro</span>}
                 </button>
               ))}
             </div>

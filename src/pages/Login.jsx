@@ -24,9 +24,10 @@ export default function Login() {
     setLoading(true);
     try {
       if (!supabase) throw new Error('Supabase is not configured yet.');
-      const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+      const { data, error: signInError } = await supabase.auth.signInWithPassword({ email, password });
       if (signInError) throw signInError;
-      window.location.href = returnTo;
+      const { data: profile } = await supabase.from('profiles').select('role').eq('id', data.user.id).single();
+      window.location.href = returnTo === '/' && profile?.role === 'admin' ? '/admin' : returnTo;
     } catch (err) {
       setError(err.message || "Invalid email or password");
     } finally {
