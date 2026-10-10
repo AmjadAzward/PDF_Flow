@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .vite/
+supabase/.temp/
 *.local
 *.log
 .env
