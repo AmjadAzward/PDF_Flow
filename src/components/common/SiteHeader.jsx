@@ -8,7 +8,7 @@ export default function SiteHeader() {
   const { isAdmin, isAuthenticated, logout } = useAuth();
   return (
     <>
-      <div className="fixed right-5 top-5 z-50 flex items-center gap-1 rounded-xl border border-primary bg-primary p-1 shadow-xl shadow-primary/25">
+      <div className="absolute right-5 top-5 z-40 flex items-center gap-1 rounded-xl border border-primary bg-primary p-1 shadow-xl shadow-primary/25">
         {isAdmin && <Link to="/admin" aria-label="Admin dashboard" className="grid h-9 w-9 place-items-center rounded-lg text-white hover:bg-white/15"><ShieldCheck className="h-[18px] w-[18px]" /></Link>}
         {isAuthenticated ? <button type="button" onClick={logout} aria-label="Log out" className="grid h-9 w-9 place-items-center rounded-lg text-white hover:bg-white/15"><LogOut className="h-[18px] w-[18px]" /></button> : <Link to="/login" aria-label="Log in" className="grid h-9 w-9 place-items-center rounded-lg text-white hover:bg-white/15"><LogIn className="h-[18px] w-[18px]" /></Link>}
       </div>
