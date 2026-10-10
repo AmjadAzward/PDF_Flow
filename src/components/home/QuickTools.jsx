@@ -89,7 +89,7 @@ export default function QuickTools({ onPick }) {
         <span className="h-px flex-1 bg-border" />
         <span className="font-display text-xl italic text-primary">Pick a flow</span>
       </div>
-      <div className="mt-6 grid grid-cols-1 items-stretch gap-5 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 items-stretch gap-5 lg:auto-rows-fr lg:grid-cols-2">
         {sections.map((section, sectionIndex) => (
           <motion.div
             key={section.title}
@@ -107,7 +107,7 @@ export default function QuickTools({ onPick }) {
               <p className="mt-1 text-xs text-background/55 dark:text-muted-foreground">{section.description}</p>
             </div>
             <div className={cn(
-              'grid flex-1 grid-cols-1 gap-2 sm:grid-cols-2',
+              'grid flex-1 auto-rows-fr grid-cols-1 gap-2 sm:grid-cols-2',
               sections.length % 2 === 1 && sectionIndex === sections.length - 1 && 'lg:grid-cols-3'
             )}>
               {section.tools.map((tool, toolIndex) => (
