@@ -75,7 +75,7 @@ export default function QuickTools({ onPick }) {
         <span className="h-px flex-1 bg-border" />
         <span className="font-display text-xl italic text-primary">Pick a flow</span>
       </div>
-      <div className="mt-6 columns-1 gap-5 lg:columns-2">
+      <div className="mt-6 grid grid-cols-1 items-stretch gap-5 lg:grid-cols-2">
         {sections.map((section, sectionIndex) => (
           <motion.div
             key={section.title}
@@ -83,13 +83,19 @@ export default function QuickTools({ onPick }) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: sectionIndex * 0.06, duration: 0.4 }}
-            className="mb-5 inline-block w-full break-inside-avoid rounded-[1.75rem] border bg-foreground p-5 text-background shadow-[0_22px_55px_-36px_hsl(var(--foreground)/0.75)] dark:bg-card dark:text-foreground dark:shadow-none dark:ring-1 dark:ring-white/5"
+            className={cn(
+              'flex h-full w-full flex-col rounded-[1.75rem] border bg-foreground p-5 text-background shadow-[0_22px_55px_-36px_hsl(var(--foreground)/0.75)] dark:bg-card dark:text-foreground dark:shadow-none dark:ring-1 dark:ring-white/5',
+              sectionIndex === sections.length - 1 && 'lg:col-span-2'
+            )}
           >
             <div className="mb-4 border-b border-background/10 pb-4 dark:border-white/10">
               <h3 className="text-base font-semibold">{section.title}</h3>
               <p className="mt-1 text-xs text-background/55 dark:text-muted-foreground">{section.description}</p>
             </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className={cn(
+              'grid flex-1 grid-cols-1 gap-2 sm:grid-cols-2',
+              sectionIndex === sections.length - 1 && 'lg:grid-cols-3'
+            )}>
               {section.tools.map((tool, toolIndex) => (
                 <button
                   key={tool.label}
@@ -97,7 +103,7 @@ export default function QuickTools({ onPick }) {
                   onClick={tool.run}
                   className={cn(
                     'group relative flex min-h-28 flex-col items-start rounded-2xl border border-background/10 bg-background p-4 text-left text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-primary hover:bg-primary hover:text-primary-foreground hover:shadow-lg dark:border-white/10 dark:hover:border-white/25 dark:hover:bg-white/[0.04] dark:hover:text-foreground dark:hover:shadow-none',
-                    section.tools.length % 2 === 1 && toolIndex === section.tools.length - 1 && 'sm:col-span-2'
+                    section.tools.length % 2 === 1 && toolIndex === section.tools.length - 1 && sectionIndex !== sections.length - 1 && 'sm:col-span-2'
                   )}
                 >
                   <span className="grid h-9 w-9 place-items-center rounded-xl bg-foreground text-background transition-colors group-hover:bg-background group-hover:text-primary dark:bg-muted dark:text-foreground">
