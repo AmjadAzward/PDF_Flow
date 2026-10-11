@@ -67,10 +67,6 @@ export default function Admin() {
     catch (error) { toast({ variant: 'destructive', title: 'Could not create user', description: error.message }); }
     finally { setCreating(false); }
   };
-  const update = async (id, changes) => {
-    try { await call('update', { id, ...changes }); await load(); }
-    catch (error) { toast({ variant: 'destructive', title: 'Update failed', description: error.message }); }
-  };
   const reset = async (email) => {
     try { await call('reset', { email }); toast({ title: 'Password reset email sent' }); }
     catch (error) { toast({ variant: 'destructive', title: 'Reset failed', description: error.message }); }
@@ -91,7 +87,7 @@ export default function Admin() {
     catch (error) { toast({ variant: 'destructive', title: 'Delete failed', description: error.message }); }
   };
 
-  return <div className="min-h-screen bg-background"><SiteHeader /><main className="mx-auto max-w-5xl px-5 pb-24 pt-14">
+  return <div className="min-h-screen bg-background"><SiteHeader /><main className="mx-auto max-w-7xl px-5 pb-24 pt-14">
     <ToolPageHeader icon={ShieldCheck} title="User management" description="Create user accounts, reset passwords, and control access." />
     <section className="mt-10 rounded-2xl border bg-card p-5">
       <div className="mb-5"><h2 className="text-lg font-semibold">Create account</h2><p className="mt-1 text-sm text-muted-foreground">Each user account remains active for 30 days from its selected start date.</p></div>
@@ -107,12 +103,12 @@ export default function Admin() {
     </section>
     <section className="mt-6 overflow-hidden rounded-2xl border bg-card">
       <div className="flex items-center justify-between border-b p-4"><div><h2 className="font-semibold">Accounts</h2><p className="text-xs text-muted-foreground">{users.length} total</p></div><Button variant="ghost" size="sm" onClick={load}><RefreshCw className="h-4 w-4" /> Refresh</Button></div>
-      {loading ? <p className="p-6 text-muted-foreground">Loading accounts…</p> : <div className="divide-y">{users.map((user) => <div key={user.id} className="grid items-center gap-3 p-4 lg:grid-cols-[minmax(0,1fr)_6rem_10rem_10rem_9rem_auto]">
+      {loading ? <p className="p-6 text-muted-foreground">Loading accounts…</p> : <div className="divide-y">{users.map((user) => <div key={user.id} className="grid items-center gap-3 p-4 lg:grid-cols-[minmax(12rem,1fr)_6rem_8rem_8rem_7rem_auto]">
         <div className="min-w-0"><p className="truncate font-medium">{user.display_name || 'Unnamed user'}</p><p className="truncate text-xs text-muted-foreground">{user.email}{user.mobile ? ` · ${user.mobile}` : ''}</p></div>
         <span className="text-sm capitalize text-muted-foreground">{user.role}</span>
-        {user.role === 'admin' ? <span className="text-sm text-muted-foreground">No expiry</span> : <label className="text-xs text-muted-foreground">Starts<Input type="date" value={user.starts_at || ''} onChange={(event) => update(user.id, { starts_at: event.target.value })} className="mt-1 h-9" /></label>}
-        {user.role === 'admin' ? <span className="text-sm text-muted-foreground">—</span> : <label className="text-xs text-muted-foreground">Expires<Input type="date" value={user.expires_at || ''} min={user.starts_at || undefined} onChange={(event) => update(user.id, { expires_at: event.target.value })} className="mt-1 h-9" /></label>}
-        {user.role === 'admin' ? <span className="text-sm capitalize text-muted-foreground">Active</span> : <Select value={user.status} onValueChange={(status) => update(user.id, { status })}><SelectTrigger aria-label={`Status for ${user.email}`}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Active</SelectItem><SelectItem value="suspended">Disabled</SelectItem></SelectContent></Select>}
+        <div><span className="block text-xs text-muted-foreground">Starts</span><span className="text-sm">{user.role === 'admin' ? 'No expiry' : user.starts_at}</span></div>
+        <div><span className="block text-xs text-muted-foreground">Expires</span><span className="text-sm">{user.role === 'admin' ? 'No expiry' : user.expires_at}</span></div>
+        <div><span className="block text-xs text-muted-foreground">Status</span><span className="text-sm">{user.status === 'active' ? 'Active' : 'Disabled'}</span></div>
         <div className="flex flex-wrap items-center justify-end gap-1">{user.role !== 'admin' && <><Button variant="outline" size="icon" aria-label={`Edit ${user.email}`} onClick={() => setEditing({ ...user })}><Pencil className="h-4 w-4" /></Button><Button variant="outline" size="sm" onClick={() => extend(user.id, user.email)}><CalendarPlus className="h-4 w-4" /> +1 month</Button><Button variant="outline" size="sm" onClick={() => reset(user.email)}>Reset password</Button><Button variant="ghost" size="icon" aria-label={`Delete ${user.email}`} onClick={() => remove(user.id, user.email)}><Trash2 className="h-4 w-4" /></Button></>}</div>
       </div>)}</div>}
     </section>
