@@ -108,7 +108,7 @@ export default function Admin() {
         <tbody className="divide-y">{users.map((user) => <tr key={user.id} className="align-middle">
           <td className="px-5 py-4"><p className="truncate font-medium">{user.display_name || 'Unnamed user'}</p><p className="truncate text-xs text-muted-foreground">{user.email}{user.mobile ? ` · ${user.mobile}` : ''}</p></td>
           <td className="px-3 py-4 text-sm capitalize text-muted-foreground">{user.role}</td>
-          <td className="px-3 py-4 text-sm">{user.role === 'admin' ? '—' : user.starts_at}</td>
+          <td className="px-3 py-4 text-sm">{user.starts_at || user.created_at?.slice(0, 10) || 'Not available'}</td>
           <td className="px-3 py-4 text-sm">{user.role === 'admin' ? 'No expiry' : user.expires_at}</td>
           <td className="px-3 py-4 text-sm">{user.status === 'active' ? 'Active' : 'Disabled'}</td>
           <td className="px-5 py-4"><div className="flex items-center justify-end gap-1">{user.role !== 'admin' && <><Button variant="outline" size="icon" aria-label={`Edit ${user.email}`} onClick={() => setEditing({ ...user })}><Pencil className="h-4 w-4" /></Button><Button variant="outline" size="sm" onClick={() => extend(user.id, user.email)}><CalendarPlus className="h-4 w-4" /> +1 month</Button><Button variant="outline" size="sm" onClick={() => reset(user.email)}>Reset password</Button><Button variant="ghost" size="icon" aria-label={`Delete ${user.email}`} onClick={() => remove(user.id, user.email)}><Trash2 className="h-4 w-4" /></Button></>}</div></td>
