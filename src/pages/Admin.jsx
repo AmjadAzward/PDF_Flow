@@ -10,6 +10,7 @@ import SiteHeader from '@/components/common/SiteHeader';
 import { toast } from '@/components/ui/use-toast';
 import { addDays, todayIso } from '@/lib/accountAccess';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 
 const randomIndex = (length) => crypto.getRandomValues(new Uint32Array(1))[0] % length;
 const pick = (characters) => characters[randomIndex(characters.length)];
@@ -37,6 +38,7 @@ export default function Admin() {
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState(null);
+  const [deleting, setDeleting] = useState(null);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const call = useCallback(async (action, payload = {}) => {
@@ -82,8 +84,7 @@ export default function Admin() {
     finally { setSaving(false); }
   };
   const remove = async (id, email) => {
-    if (!confirm('Delete this account permanently?')) return;
-    try { await call('delete', { id }); await load(); toast({ title: 'User deleted', description: `${email} was permanently removed.` }); }
+    try { await call('delete', { id }); setDeleting(null); await load(); toast({ title: 'User deleted', description: `${email} was permanently removed.` }); }
     catch (error) { toast({ variant: 'destructive', title: 'Delete failed', description: error.message }); }
   };
 
@@ -111,7 +112,7 @@ export default function Admin() {
           <td className="px-3 py-4 text-sm">{user.starts_at || user.created_at?.slice(0, 10) || 'Not available'}</td>
           <td className="px-3 py-4 text-sm">{user.role === 'admin' ? 'No expiry' : user.expires_at}</td>
           <td className="px-3 py-4 text-sm">{user.status === 'active' ? 'Active' : 'Disabled'}</td>
-          <td className="px-5 py-4"><div className="flex items-center justify-end gap-1">{user.role !== 'admin' && <><Button variant="outline" size="icon" aria-label={`Edit ${user.email}`} onClick={() => setEditing({ ...user })} className="hover:border-primary hover:bg-primary/10 hover:text-primary"><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="icon" aria-label={`Delete ${user.email}`} onClick={() => remove(user.id, user.email)} className="hover:bg-primary/10 hover:text-primary"><Trash2 className="h-4 w-4" /></Button></>}</div></td>
+          <td className="px-5 py-4"><div className="flex items-center justify-end gap-1">{user.role !== 'admin' && <><Button variant="ghost" size="icon" aria-label={`Edit ${user.email}`} onClick={() => setEditing({ ...user })} className="hover:bg-primary/10 hover:text-primary"><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="icon" aria-label={`Delete ${user.email}`} onClick={() => setDeleting(user)} className="hover:bg-primary/10 hover:text-primary"><Trash2 className="h-4 w-4" /></Button></>}</div></td>
         </tr>)}</tbody>
       </table></div>}
     </section>
@@ -125,5 +126,6 @@ export default function Admin() {
       <div className="flex flex-wrap gap-2 border-y py-3 sm:col-span-2"><Button type="button" variant="outline" onClick={() => extend(editing.id, editing.email)}><CalendarPlus className="h-4 w-4" /> Add 1 month</Button><Button type="button" variant="outline" onClick={() => reset(editing.email)}>Reset password</Button></div>
       <DialogFooter className="sm:col-span-2"><Button type="button" variant="outline" onClick={() => setEditing(null)}>Cancel</Button><Button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save changes'}</Button></DialogFooter>
     </form>}</DialogContent></Dialog>
+    <AlertDialog open={Boolean(deleting)} onOpenChange={(open) => !open && setDeleting(null)}><AlertDialogContent className="max-w-sm rounded-2xl"><AlertDialogHeader><div className="mb-2 grid h-11 w-11 place-items-center rounded-xl bg-destructive/10 text-destructive"><Trash2 className="h-5 w-5" /></div><AlertDialogTitle>Delete user account?</AlertDialogTitle><AlertDialogDescription>This will permanently delete {deleting?.display_name || deleting?.email} and their login access. This action cannot be undone.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter className="mt-2"><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => remove(deleting.id, deleting.email)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
   </main></div>;
 }
