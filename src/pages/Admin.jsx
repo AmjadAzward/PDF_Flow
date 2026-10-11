@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { CalendarPlus, RefreshCw, ShieldCheck, Trash2, UserPlus } from 'lucide-react';
+import { CalendarPlus, Pencil, RefreshCw, ShieldCheck, Trash2, UserPlus } from 'lucide-react';
 import { supabase } from '@/api/supabaseClient';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,6 +9,7 @@ import ToolPageHeader from '@/components/common/ToolPageHeader';
 import SiteHeader from '@/components/common/SiteHeader';
 import { toast } from '@/components/ui/use-toast';
 import { addDays, todayIso } from '@/lib/accountAccess';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 const randomIndex = (length) => crypto.getRandomValues(new Uint32Array(1))[0] % length;
 const pick = (characters) => characters[randomIndex(characters.length)];
@@ -35,6 +36,8 @@ export default function Admin() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const call = useCallback(async (action, payload = {}) => {
     const { data, error } = await supabase.functions.invoke('admin-users', { body: { action, ...payload } });
@@ -76,9 +79,15 @@ export default function Admin() {
     try { const result = await call('extend', { id }); await load(); toast({ title: 'Membership extended', description: `${email} is active until ${result.expires_at}.` }); }
     catch (error) { toast({ variant: 'destructive', title: 'Extension failed', description: error.message }); }
   };
-  const remove = async (id) => {
+  const saveEdit = async (event) => {
+    event.preventDefault(); setSaving(true);
+    try { await call('update', { id: editing.id, full_name: editing.display_name, email: editing.email, mobile: editing.mobile, starts_at: editing.starts_at, expires_at: editing.expires_at, status: editing.status }); setEditing(null); await load(); toast({ title: 'User updated' }); }
+    catch (error) { toast({ variant: 'destructive', title: 'Update failed', description: error.message }); }
+    finally { setSaving(false); }
+  };
+  const remove = async (id, email) => {
     if (!confirm('Delete this account permanently?')) return;
-    try { await call('delete', { id }); await load(); }
+    try { await call('delete', { id }); await load(); toast({ title: 'User deleted', description: `${email} was permanently removed.` }); }
     catch (error) { toast({ variant: 'destructive', title: 'Delete failed', description: error.message }); }
   };
 
@@ -104,8 +113,17 @@ export default function Admin() {
         {user.role === 'admin' ? <span className="text-sm text-muted-foreground">No expiry</span> : <label className="text-xs text-muted-foreground">Starts<Input type="date" value={user.starts_at || ''} onChange={(event) => update(user.id, { starts_at: event.target.value })} className="mt-1 h-9" /></label>}
         {user.role === 'admin' ? <span className="text-sm text-muted-foreground">—</span> : <label className="text-xs text-muted-foreground">Expires<Input type="date" value={user.expires_at || ''} min={user.starts_at || undefined} onChange={(event) => update(user.id, { expires_at: event.target.value })} className="mt-1 h-9" /></label>}
         {user.role === 'admin' ? <span className="text-sm capitalize text-muted-foreground">Active</span> : <Select value={user.status} onValueChange={(status) => update(user.id, { status })}><SelectTrigger aria-label={`Status for ${user.email}`}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Active</SelectItem><SelectItem value="suspended">Disabled</SelectItem></SelectContent></Select>}
-        <div className="flex flex-wrap items-center justify-end gap-1">{user.role !== 'admin' && <><Button variant="outline" size="sm" onClick={() => extend(user.id, user.email)}><CalendarPlus className="h-4 w-4" /> +1 month</Button><Button variant="outline" size="sm" onClick={() => reset(user.email)}>Reset password</Button><Button variant="ghost" size="icon" aria-label={`Delete ${user.email}`} onClick={() => remove(user.id)}><Trash2 className="h-4 w-4" /></Button></>}</div>
+        <div className="flex flex-wrap items-center justify-end gap-1">{user.role !== 'admin' && <><Button variant="outline" size="icon" aria-label={`Edit ${user.email}`} onClick={() => setEditing({ ...user })}><Pencil className="h-4 w-4" /></Button><Button variant="outline" size="sm" onClick={() => extend(user.id, user.email)}><CalendarPlus className="h-4 w-4" /> +1 month</Button><Button variant="outline" size="sm" onClick={() => reset(user.email)}>Reset password</Button><Button variant="ghost" size="icon" aria-label={`Delete ${user.email}`} onClick={() => remove(user.id, user.email)}><Trash2 className="h-4 w-4" /></Button></>}</div>
       </div>)}</div>}
     </section>
+    <Dialog open={Boolean(editing)} onOpenChange={(open) => !open && setEditing(null)}><DialogContent className="max-w-xl rounded-2xl"><DialogHeader><DialogTitle>Edit user account</DialogTitle><DialogDescription>Update contact details, membership dates, and account access.</DialogDescription></DialogHeader>{editing && <form onSubmit={saveEdit} className="grid gap-3 sm:grid-cols-2">
+      <Input placeholder="Full name" value={editing.display_name || ''} onChange={(event) => setEditing({ ...editing, display_name: event.target.value })} required />
+      <Input type="tel" placeholder="Mobile with country code" value={editing.mobile || ''} onChange={(event) => setEditing({ ...editing, mobile: event.target.value })} required />
+      <Input type="email" placeholder="Email address" value={editing.email || ''} onChange={(event) => setEditing({ ...editing, email: event.target.value })} required className="sm:col-span-2" />
+      <label className="space-y-1 text-sm">Start date<Input type="date" value={editing.starts_at || ''} onChange={(event) => setEditing({ ...editing, starts_at: event.target.value, expires_at: addDays(event.target.value, 30) })} required /></label>
+      <label className="space-y-1 text-sm">Expiry date<Input type="date" min={editing.starts_at || undefined} value={editing.expires_at || ''} onChange={(event) => setEditing({ ...editing, expires_at: event.target.value })} required /></label>
+      <Select value={editing.status} onValueChange={(status) => setEditing({ ...editing, status })}><SelectTrigger className="sm:col-span-2"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Active</SelectItem><SelectItem value="suspended">Disabled</SelectItem></SelectContent></Select>
+      <DialogFooter className="sm:col-span-2"><Button type="button" variant="outline" onClick={() => setEditing(null)}>Cancel</Button><Button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save changes'}</Button></DialogFooter>
+    </form>}</DialogContent></Dialog>
   </main></div>;
 }
