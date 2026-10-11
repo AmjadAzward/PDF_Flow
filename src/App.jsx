@@ -22,6 +22,7 @@ import Register from '@/pages/Register';
 import ForgotPassword from '@/pages/ForgotPassword';
 import ResetPassword from '@/pages/ResetPassword';
 import Admin from '@/pages/Admin';
+import Profile from '@/pages/Profile';
 import SiteFooter from '@/components/common/SiteFooter';
 import GlobalQuickTools from '@/components/common/GlobalQuickTools';
 
@@ -43,6 +44,7 @@ export default function App() {
             <Route path="/images-to-pdf" element={<ImagesToPdf />} /><Route path="/scan-to-pdf" element={<ImagesToPdf scanMode />} />
             <Route path="/extract-pages" element={<PageSelection mode="extract" />} /><Route path="/delete-pages" element={<PageSelection mode="delete" />} />
             <Route path="/reorder-pages" element={<Reorder />} /><Route path="/protect" element={<Protect />} /><Route path="/tools/:toolId" element={<AdvancedTool />} />
+            <Route path="/profile" element={<Profile />} />
           </Route>
           <Route element={<AdminGate />}>
             <Route path="/admin" element={<Admin />} />

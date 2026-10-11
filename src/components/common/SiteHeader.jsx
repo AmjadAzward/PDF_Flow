@@ -45,6 +45,7 @@ export default function SiteHeader() {
                 </span>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => navigate('/profile')} className="rounded-lg"><UserRound /> Profile</DropdownMenuItem>
               {isAdmin && <DropdownMenuItem onSelect={() => navigate('/admin')} className="rounded-lg"><Users /> Users</DropdownMenuItem>}
               <DropdownMenuItem onSelect={() => setLogoutOpen(true)} className="rounded-lg text-destructive focus:text-destructive"><LogOut /> Log out</DropdownMenuItem>
             </DropdownMenuContent>
