@@ -26,9 +26,11 @@ Deno.serve(async (req) => {
     if (body.action === 'create') {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(body.starts_at || '')) throw new Error('A valid account start date is required');
       const fullName = String(body.full_name || '').trim();
-      const mobile = String(body.mobile || '').trim();
+      const countryCode = String(body.country_code || '').trim();
+      const localMobile = String(body.mobile || '').replace(/\D/g, '').replace(/^0+/, '');
+      const mobile = `${countryCode} ${localMobile}`;
       if (fullName.length < 2 || fullName.length > 100) throw new Error('Full name is required');
-      if (!/^\+?[0-9][0-9\s-]{6,18}$/.test(mobile)) throw new Error('Enter a valid mobile number');
+      if (!/^\+[0-9]{1,4}$/.test(countryCode) || !/^[0-9]{6,14}$/.test(localMobile)) throw new Error('Enter a valid country code and mobile number');
       const password = String(body.password || '');
       const specialCount = (password.match(/[^A-Za-z0-9]/g) || []).length;
       if (password.length !== 10 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password) || specialCount !== 1) throw new Error('Password must be exactly 10 characters with letters, numbers, and one special character');

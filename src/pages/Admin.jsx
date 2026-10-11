@@ -25,7 +25,11 @@ const generatePassword = () => {
   }
   return password.join('');
 };
-const emptyForm = () => ({ full_name: '', mobile: '', email: '', password: generatePassword(), starts_at: todayIso() });
+const countryCodes = [
+  ['+94', 'Sri Lanka'], ['+91', 'India'], ['+971', 'UAE'], ['+44', 'United Kingdom'],
+  ['+1', 'USA / Canada'], ['+61', 'Australia'], ['+65', 'Singapore'], ['+60', 'Malaysia'],
+];
+const emptyForm = () => ({ full_name: '', country_code: '+94', mobile: '', email: '', password: generatePassword(), starts_at: todayIso() });
 
 export default function Admin() {
   const [users, setUsers] = useState([]);
@@ -84,7 +88,7 @@ export default function Admin() {
       <div className="mb-5"><h2 className="text-lg font-semibold">Create account</h2><p className="mt-1 text-sm text-muted-foreground">Each user account remains active for 30 days from its selected start date.</p></div>
       <form onSubmit={create} className="grid gap-3 md:grid-cols-2">
         <Input type="text" placeholder="Full name" value={form.full_name} onChange={(event) => setForm({ ...form, full_name: event.target.value })} minLength={2} maxLength={100} required />
-        <Input type="tel" placeholder="Mobile number" value={form.mobile} onChange={(event) => setForm({ ...form, mobile: event.target.value })} maxLength={20} required />
+        <div className="grid grid-cols-[9rem_minmax(0,1fr)] gap-2"><Select value={form.country_code} onValueChange={(country_code) => setForm({ ...form, country_code })}><SelectTrigger aria-label="Country code"><SelectValue /></SelectTrigger><SelectContent>{countryCodes.map(([code, country]) => <SelectItem key={code} value={code}>{code} · {country}</SelectItem>)}</SelectContent></Select><Input type="tel" inputMode="numeric" placeholder="Mobile number" value={form.mobile} onChange={(event) => setForm({ ...form, mobile: event.target.value.replace(/[^0-9\s-]/g, '') })} maxLength={18} required /></div>
         <Input type="email" placeholder="Email address" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} required />
         <div className="flex gap-2"><PasswordInput minLength={10} maxLength={10} placeholder="10-character password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required /><Button type="button" variant="outline" onClick={() => setForm({ ...form, password: generatePassword() })}><RefreshCw className="h-4 w-4" /> Generate</Button></div>
         <label className="space-y-1.5 text-sm font-medium">Start date<Input type="date" value={form.starts_at} onChange={(event) => setForm({ ...form, starts_at: event.target.value })} required /></label>
