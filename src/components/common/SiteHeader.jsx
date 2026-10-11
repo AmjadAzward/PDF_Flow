@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 export default function SiteHeader() {
-  const { isAdmin, isAuthenticated, logout, user } = useAuth();
+  const { isAdmin, isAuthenticated, logout } = useAuth();
   const [logoutOpen, setLogoutOpen] = useState(false);
   const navigate = useNavigate();
   const handleLogout = async () => {
@@ -39,10 +39,7 @@ export default function SiteHeader() {
             <DropdownMenuContent align="end" sideOffset={8} className="w-64 rounded-xl p-2">
               <DropdownMenuLabel className="flex items-center gap-3 py-2">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"><UserRound className="h-4 w-4" /></span>
-                <span className="min-w-0">
-                  <span className="block text-xs font-medium uppercase tracking-wider text-muted-foreground">{isAdmin ? 'Administrator' : 'User'}</span>
-                  <span className="block truncate text-sm font-semibold" title={user?.email}>{user?.email || 'Signed-in account'}</span>
-                </span>
+                <span className="block text-sm font-semibold uppercase tracking-wider">{isAdmin ? 'Administrator' : 'User'}</span>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => navigate('/profile')} className="rounded-lg"><UserRound /> Profile</DropdownMenuItem>
