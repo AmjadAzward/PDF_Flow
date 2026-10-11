@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 export default function SiteHeader() {
-  const { isAdmin, isAuthenticated, logout } = useAuth();
+  const { isAdmin, isAuthenticated, logout, user } = useAuth();
   const [logoutOpen, setLogoutOpen] = useState(false);
   const navigate = useNavigate();
   const handleLogout = async () => {
@@ -36,8 +36,14 @@ export default function SiteHeader() {
         {isAuthenticated ? <>
           <DropdownMenu>
             <DropdownMenuTrigger asChild><button type="button" aria-label="My profile" className="grid h-9 w-9 place-items-center rounded-lg text-white hover:bg-white/15"><UserRound className="h-[18px] w-[18px]" /></button></DropdownMenuTrigger>
-            <DropdownMenuContent align="end" sideOffset={8} className="w-48 rounded-xl p-2">
-              <DropdownMenuLabel>My profile</DropdownMenuLabel>
+            <DropdownMenuContent align="end" sideOffset={8} className="w-64 rounded-xl p-2">
+              <DropdownMenuLabel className="flex items-center gap-3 py-2">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"><UserRound className="h-4 w-4" /></span>
+                <span className="min-w-0">
+                  <span className="block text-xs font-medium uppercase tracking-wider text-muted-foreground">{isAdmin ? 'Administrator' : 'User'}</span>
+                  <span className="block truncate text-sm font-semibold" title={user?.email}>{user?.email || 'Signed-in account'}</span>
+                </span>
+              </DropdownMenuLabel>
               <DropdownMenuSeparator />
               {isAdmin && <DropdownMenuItem onSelect={() => navigate('/admin')} className="rounded-lg"><Users /> Users</DropdownMenuItem>}
               <DropdownMenuItem onSelect={() => setLogoutOpen(true)} className="rounded-lg text-destructive focus:text-destructive"><LogOut /> Log out</DropdownMenuItem>
