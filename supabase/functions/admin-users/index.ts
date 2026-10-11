@@ -7,7 +7,6 @@ Deno.serve(async (req) => {
   try {
     const url = Deno.env.get('SUPABASE_URL')!;
     const secret = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const anon = Deno.env.get('SUPABASE_ANON_KEY')!;
     const authorization = req.headers.get('Authorization') || '';
     const admin = createClient(url, secret, { auth: { autoRefreshToken: false, persistSession: false } });
     const token = authorization.replace(/^Bearer\s+/i, '');
@@ -63,10 +62,6 @@ Deno.serve(async (req) => {
       const { data: target, error: targetError } = await admin.from('profiles').select('role').eq('id', body.id).single(); if (targetError) throw targetError;
       if (target.role === 'admin') throw new Error('The administrator account is not device restricted');
       const { error } = await admin.from('profiles').update({ bound_device_id: null, device_bound_at: null }).eq('id', body.id); if (error) throw error;
-      return json({ ok: true });
-    }
-    if (body.action === 'reset') {
-      const client = createClient(url, anon); const { error } = await client.auth.resetPasswordForEmail(body.email, { redirectTo: `${req.headers.get('origin') || ''}/reset-password` }); if (error) throw error;
       return json({ ok: true });
     }
     if (body.action === 'delete') { const { data: target } = await admin.from('profiles').select('role').eq('id', body.id).single(); if (target?.role === 'admin') throw new Error('The owner admin account cannot be deleted'); const { error } = await admin.auth.admin.deleteUser(body.id); if (error) throw error; return json({ ok: true }); }

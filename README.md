@@ -157,7 +157,7 @@ npm run dev
 3. Run `supabase/migrations/202610100001_auth_plans.sql` in the Supabase SQL editor.
 4. Register the owner account, then run the final commented SQL statement in the migration with the owner's email to grant admin access.
 5. Deploy the admin function with `supabase functions deploy admin-users`.
-6. Add the local and production `/reset-password` URLs to the Supabase Auth redirect allow list.
+6. Password changes are performed by an administrator from User Management.
 
 The browser receives only the publishable key. User creation, deletion, role changes and plan changes run in the server-side Edge Function using Supabase-managed secrets.
 

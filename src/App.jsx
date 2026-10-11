@@ -18,8 +18,6 @@ import Reorder from '@/pages/Reorder';
 import Protect from '@/pages/Protect';
 import AdvancedTool from '@/pages/AdvancedTool';
 import Login from '@/pages/Login';
-import ForgotPassword from '@/pages/ForgotPassword';
-import ResetPassword from '@/pages/ResetPassword';
 import Admin from '@/pages/Admin';
 import Profile from '@/pages/Profile';
 import SiteFooter from '@/components/common/SiteFooter';
@@ -27,7 +25,6 @@ import GlobalQuickTools from '@/components/common/GlobalQuickTools';
 
 const pageTitles = {
   '/': 'Private PDF Tools', '/login': 'Log In',
-  '/forgot-password': 'Forgot Password', '/reset-password': 'Reset Password',
   '/merge': 'Merge PDFs', '/split': 'Split PDF', '/compress': 'Compress PDF',
   '/watermark': 'Watermark PDF', '/page-numbers': 'Add Page Numbers', '/rotate': 'Rotate PDF',
   '/images-to-pdf': 'Images to PDF', '/scan-to-pdf': 'Scan to PDF',
@@ -58,8 +55,8 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Navigate to="/login" replace />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/forgot-password" element={<Navigate to="/login" replace />} />
+          <Route path="/reset-password" element={<Navigate to="/login" replace />} />
           <Route element={<AccessGate />}>
             <Route path="/editor/:fileId" element={<Editor />} />
             <Route path="/merge" element={<Merge />} /><Route path="/split" element={<Split />} /><Route path="/compress" element={<Compress />} />
