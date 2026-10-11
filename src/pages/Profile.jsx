@@ -18,7 +18,7 @@ export default function Profile() {
     <section className="mt-10 rounded-3xl border bg-card p-5 shadow-sm sm:p-7">
       <div className="flex items-center gap-4 border-b pb-6">
         <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground"><UserRound className="h-7 w-7" /></span>
-        <div className="min-w-0"><p className="text-sm font-semibold uppercase tracking-wider text-primary">{isAdmin ? 'Administrator' : 'User account'}</p></div>
+        <div className="min-w-0"><p className="text-lg font-semibold uppercase tracking-wider text-primary sm:text-xl">{isAdmin ? 'Administrator' : 'User account'}</p></div>
       </div>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <Detail icon={UserRound} label="Full name" value={profile?.display_name || 'Not provided'} />
