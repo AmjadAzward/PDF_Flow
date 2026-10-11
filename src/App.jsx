@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from '@/lib/AuthContext';
 import AccessGate, { AdminGate } from '@/components/AccessGate';
 import ScrollToTop from '@/components/ScrollToTop';
@@ -18,7 +18,6 @@ import Reorder from '@/pages/Reorder';
 import Protect from '@/pages/Protect';
 import AdvancedTool from '@/pages/AdvancedTool';
 import Login from '@/pages/Login';
-import Register from '@/pages/Register';
 import ForgotPassword from '@/pages/ForgotPassword';
 import ResetPassword from '@/pages/ResetPassword';
 import Admin from '@/pages/Admin';
@@ -27,7 +26,7 @@ import SiteFooter from '@/components/common/SiteFooter';
 import GlobalQuickTools from '@/components/common/GlobalQuickTools';
 
 const pageTitles = {
-  '/': 'Private PDF Tools', '/login': 'Log In', '/register': 'Create Account',
+  '/': 'Private PDF Tools', '/login': 'Log In',
   '/forgot-password': 'Forgot Password', '/reset-password': 'Reset Password',
   '/merge': 'Merge PDFs', '/split': 'Split PDF', '/compress': 'Compress PDF',
   '/watermark': 'Watermark PDF', '/page-numbers': 'Add Page Numbers', '/rotate': 'Rotate PDF',
@@ -58,7 +57,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+          <Route path="/register" element={<Navigate to="/login" replace />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route element={<AccessGate />}>
