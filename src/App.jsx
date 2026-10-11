@@ -27,7 +27,7 @@ import SiteFooter from '@/components/common/SiteFooter';
 import GlobalQuickTools from '@/components/common/GlobalQuickTools';
 
 const pageTitles = {
-  '/': 'Free & Private PDF Tools', '/login': 'Log In', '/register': 'Create Account',
+  '/': 'Private PDF Tools', '/login': 'Log In', '/register': 'Create Account',
   '/forgot-password': 'Forgot Password', '/reset-password': 'Reset Password',
   '/merge': 'Merge PDFs', '/split': 'Split PDF', '/compress': 'Compress PDF',
   '/watermark': 'Watermark PDF', '/page-numbers': 'Add Page Numbers', '/rotate': 'Rotate PDF',
