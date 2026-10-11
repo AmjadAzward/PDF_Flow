@@ -9,6 +9,7 @@ import AuthLayout from "@/components/AuthLayout";
 import { safeReturnTo } from "@/lib/authReturnTo";
 import PasswordInput from "@/components/common/PasswordInput";
 import { accountAccessError } from "@/lib/accountAccess";
+import { verifyDeviceAccess } from "@/lib/deviceAccess";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -32,6 +33,10 @@ export default function Login() {
       if (accessError) {
         await supabase.auth.signOut();
         throw new Error(accessError);
+      }
+      if (profile?.role !== 'admin') {
+        try { await verifyDeviceAccess(); }
+        catch (deviceError) { await supabase.auth.signOut(); throw deviceError; }
       }
       window.location.href = returnTo === '/' && profile?.role === 'admin' ? '/admin' : returnTo;
     } catch (err) {

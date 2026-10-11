@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { CalendarPlus, Pencil, RefreshCw, ShieldCheck, Trash2, UserPlus } from 'lucide-react';
+import { CalendarPlus, MonitorX, Pencil, RefreshCw, ShieldCheck, Trash2, UserPlus } from 'lucide-react';
 import { supabase } from '@/api/supabaseClient';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -75,6 +75,10 @@ export default function Admin() {
     catch (error) { toast({ variant: 'destructive', title: 'Update failed', description: error.message }); }
     finally { setSaving(false); }
   };
+  const resetDevice = async () => {
+    try { await call('reset-device', { id: editing.id }); setEditing({ ...editing, bound_device_id: null, device_bound_at: null }); await load(); toast({ title: 'Device access reset', description: `${editing.email} can now sign in on a new device.` }); }
+    catch (error) { toast({ variant: 'destructive', title: 'Device reset failed', description: error.message }); }
+  };
   const remove = async (id, email) => {
     try { await call('delete', { id }); setDeleting(null); await load(); toast({ title: 'User deleted', description: `${email} was permanently removed.` }); }
     catch (error) { toast({ variant: 'destructive', title: 'Delete failed', description: error.message }); }
@@ -116,6 +120,7 @@ export default function Admin() {
       <label className="block space-y-2 text-sm">Expiry date<div className="flex gap-2"><Input type="date" min={editing.starts_at || undefined} value={editing.expires_at || ''} onChange={(event) => setEditing({ ...editing, expires_at: event.target.value })} required /><Button type="button" variant="outline" className="shrink-0 px-3" aria-label="Add one month to expiry date" title="Add one month" onClick={() => setEditing({ ...editing, expires_at: addDays(editing.expires_at, 30) })}><CalendarPlus className="h-4 w-4" /> +1</Button></div></label>
       <Select value={editing.status} onValueChange={(status) => setEditing({ ...editing, status })}><SelectTrigger className="sm:col-span-2"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Active</SelectItem><SelectItem value="suspended">Disabled</SelectItem></SelectContent></Select>
       <label className="space-y-1 text-sm sm:col-span-2">New password <span className="text-xs text-muted-foreground">(leave blank to keep current)</span><div className="flex gap-2"><PasswordInput minLength={editing.password ? 10 : undefined} maxLength={10} placeholder="Keep current password" value={editing.password || ''} onChange={(event) => setEditing({ ...editing, password: event.target.value })} /><Button type="button" variant="outline" size="icon" aria-label="Generate new password" onClick={() => setEditing({ ...editing, password: generatePassword() })}><RefreshCw className="h-4 w-4" /></Button></div></label>
+      <div className="sm:col-span-2"><Button type="button" variant="outline" onClick={resetDevice} disabled={!editing.bound_device_id}><MonitorX className="h-4 w-4" /> {editing.bound_device_id ? 'Reset device access' : 'Device not yet linked'}</Button></div>
       <DialogFooter className="sm:col-span-2"><Button type="button" variant="outline" onClick={() => setEditing(null)}>Cancel</Button><Button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save changes'}</Button></DialogFooter>
     </form>}</DialogContent></Dialog>
     <AlertDialog open={Boolean(deleting)} onOpenChange={(open) => !open && setDeleting(null)}><AlertDialogContent className="max-w-sm rounded-2xl"><AlertDialogHeader><div className="mb-2 grid h-11 w-11 place-items-center rounded-xl bg-destructive/10 text-destructive"><Trash2 className="h-5 w-5" /></div><AlertDialogTitle>Delete user account?</AlertDialogTitle><AlertDialogDescription>This will permanently delete {deleting?.display_name || deleting?.email} and their login access. This action cannot be undone.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter className="mt-2"><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => remove(deleting.id, deleting.email)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>

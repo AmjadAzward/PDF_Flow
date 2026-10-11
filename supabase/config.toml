@@ -2,3 +2,6 @@ project_id = "brkffkcfyukenwerfiqx"
 
 [functions.admin-users]
 verify_jwt = false
+
+[functions.device-access]
+verify_jwt = false

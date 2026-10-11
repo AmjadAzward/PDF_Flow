@@ -1,18 +1,25 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { isSupabaseConfigured, supabase } from '@/api/supabaseClient';
+import { verifyDeviceAccess } from '@/lib/deviceAccess';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
   const [profile, setProfile] = useState(null);
+  const [deviceAccessError, setDeviceAccessError] = useState(null);
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
 
   const loadProfile = useCallback(async (user) => {
-    if (!supabase || !user) { setProfile(null); return; }
+    if (!supabase || !user) { setProfile(null); setDeviceAccessError(null); return; }
     const { data, error } = await supabase.from('profiles').select('*').eq('id', user.id).single();
     if (error) throw error;
     setProfile(data);
+    if (data.role === 'admin') setDeviceAccessError(null);
+    else {
+      try { await verifyDeviceAccess(); setDeviceAccessError(null); }
+      catch (deviceError) { setDeviceAccessError(deviceError.message); }
+    }
   }, []);
 
   const checkUserAuth = useCallback(async () => {
@@ -35,13 +42,13 @@ export function AuthProvider({ children }) {
     return () => data.subscription.unsubscribe();
   }, [checkUserAuth, loadProfile]);
 
-  const logout = useCallback(async () => { await supabase?.auth.signOut(); setSession(null); setProfile(null); }, []);
+  const logout = useCallback(async () => { await supabase?.auth.signOut(); setSession(null); setProfile(null); setDeviceAccessError(null); }, []);
   const user = useMemo(() => session?.user ? { ...session.user, ...profile } : null, [session, profile]);
 
   return <AuthContext.Provider value={{
     user, profile, session, isAuthenticated: Boolean(session), isLoadingAuth,
     authChecked: !isLoadingAuth, configured: isSupabaseConfigured,
-    isAdmin: profile?.role === 'admin', plan: 'pro',
+    isAdmin: profile?.role === 'admin', plan: 'pro', deviceAccessError,
     logout, checkUserAuth, refreshProfile: () => loadProfile(session?.user),
   }}>{children}</AuthContext.Provider>;
 }
