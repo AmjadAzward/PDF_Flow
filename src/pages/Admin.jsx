@@ -111,7 +111,7 @@ export default function Admin() {
           <td className="px-3 py-4 text-sm">{user.starts_at || user.created_at?.slice(0, 10) || 'Not available'}</td>
           <td className="px-3 py-4 text-sm">{user.role === 'admin' ? 'No expiry' : user.expires_at}</td>
           <td className="px-3 py-4 text-sm">{user.status === 'active' ? 'Active' : 'Disabled'}</td>
-          <td className="px-5 py-4"><div className="flex items-center justify-end gap-1">{user.role !== 'admin' && <><Button variant="outline" size="icon" aria-label={`Edit ${user.email}`} onClick={() => setEditing({ ...user })}><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="icon" aria-label={`Delete ${user.email}`} onClick={() => remove(user.id, user.email)}><Trash2 className="h-4 w-4" /></Button></>}</div></td>
+          <td className="px-5 py-4"><div className="flex items-center justify-end gap-1">{user.role !== 'admin' && <><Button variant="outline" size="icon" aria-label={`Edit ${user.email}`} onClick={() => setEditing({ ...user })} className="hover:border-primary hover:bg-primary/10 hover:text-primary"><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="icon" aria-label={`Delete ${user.email}`} onClick={() => remove(user.id, user.email)} className="hover:bg-primary/10 hover:text-primary"><Trash2 className="h-4 w-4" /></Button></>}</div></td>
         </tr>)}</tbody>
       </table></div>}
     </section>
