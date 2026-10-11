@@ -1,5 +1,5 @@
-import React from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from '@/lib/AuthContext';
 import AccessGate, { AdminGate } from '@/components/AccessGate';
 import ScrollToTop from '@/components/ScrollToTop';
@@ -26,10 +26,34 @@ import Profile from '@/pages/Profile';
 import SiteFooter from '@/components/common/SiteFooter';
 import GlobalQuickTools from '@/components/common/GlobalQuickTools';
 
+const pageTitles = {
+  '/': 'Free & Private PDF Tools', '/login': 'Log In', '/register': 'Create Account',
+  '/forgot-password': 'Forgot Password', '/reset-password': 'Reset Password',
+  '/merge': 'Merge PDFs', '/split': 'Split PDF', '/compress': 'Compress PDF',
+  '/watermark': 'Watermark PDF', '/page-numbers': 'Add Page Numbers', '/rotate': 'Rotate PDF',
+  '/images-to-pdf': 'Images to PDF', '/scan-to-pdf': 'Scan to PDF',
+  '/extract-pages': 'Extract Pages', '/delete-pages': 'Delete Pages',
+  '/reorder-pages': 'Reorder Pages', '/protect': 'Protect PDF',
+  '/profile': 'My Profile', '/admin': 'User Management',
+};
+
+function BrowserTitle() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const toolName = pathname.startsWith('/tools/')
+      ? pathname.split('/').pop().split('-').map((word) => word.toUpperCase() === 'PDF' ? 'PDF' : word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
+      : null;
+    const title = pageTitles[pathname] || toolName || (pathname.startsWith('/editor/') ? 'PDF Editor' : 'Page Not Found');
+    document.title = `${title} - PdfFlow`;
+  }, [pathname]);
+  return null;
+}
+
 export default function App() {
   return (
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <AuthProvider>
+        <BrowserTitle />
         <ScrollToTop />
         <Routes>
           <Route path="/" element={<Home />} />
