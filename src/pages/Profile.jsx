@@ -1,5 +1,5 @@
 import React from 'react';
-import { CalendarDays, Mail, ShieldCheck, UserRound } from 'lucide-react';
+import { CalendarDays, Mail, Phone, ShieldCheck, UserRound } from 'lucide-react';
 import SiteHeader from '@/components/common/SiteHeader';
 import ToolPageHeader from '@/components/common/ToolPageHeader';
 import { useAuth } from '@/lib/AuthContext';
@@ -21,7 +21,9 @@ export default function Profile() {
         <div className="min-w-0"><p className="text-sm font-semibold uppercase tracking-wider text-primary">{isAdmin ? 'Administrator' : 'User account'}</p></div>
       </div>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
+        <Detail icon={UserRound} label="Full name" value={profile?.display_name || 'Not provided'} />
         <Detail icon={Mail} label="Email" value={user?.email || 'Unavailable'} />
+        <Detail icon={Phone} label="Mobile" value={profile?.mobile || 'Not provided'} />
         <Detail icon={ShieldCheck} label="Status" value={profile?.status === 'active' ? 'Active' : profile?.status || 'Unavailable'} />
         <Detail icon={UserRound} label="Role" value={isAdmin ? 'Administrator' : 'User'} />
         {isAdmin ? <Detail icon={CalendarDays} label="Account duration" value="No expiry" /> : <>

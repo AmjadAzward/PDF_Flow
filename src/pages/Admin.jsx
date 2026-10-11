@@ -25,7 +25,7 @@ const generatePassword = () => {
   }
   return password.join('');
 };
-const emptyForm = () => ({ email: '', password: generatePassword(), starts_at: todayIso() });
+const emptyForm = () => ({ full_name: '', mobile: '', email: '', password: generatePassword(), starts_at: todayIso() });
 
 export default function Admin() {
   const [users, setUsers] = useState([]);
@@ -83,6 +83,8 @@ export default function Admin() {
     <section className="mt-10 rounded-2xl border bg-card p-5">
       <div className="mb-5"><h2 className="text-lg font-semibold">Create account</h2><p className="mt-1 text-sm text-muted-foreground">Each user account remains active for 30 days from its selected start date.</p></div>
       <form onSubmit={create} className="grid gap-3 md:grid-cols-2">
+        <Input type="text" placeholder="Full name" value={form.full_name} onChange={(event) => setForm({ ...form, full_name: event.target.value })} minLength={2} maxLength={100} required />
+        <Input type="tel" placeholder="Mobile number" value={form.mobile} onChange={(event) => setForm({ ...form, mobile: event.target.value })} maxLength={20} required />
         <Input type="email" placeholder="Email address" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} required />
         <div className="space-y-1.5"><div className="flex gap-2"><PasswordInput minLength={10} maxLength={10} placeholder="10-character password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required /><Button type="button" variant="outline" onClick={() => setForm({ ...form, password: generatePassword() })}><RefreshCw className="h-4 w-4" /> Generate</Button></div><p className="text-xs text-muted-foreground">10 characters with letters, numbers, and exactly one special character.</p></div>
         <label className="space-y-1.5 text-sm font-medium">Start date<Input type="date" value={form.starts_at} onChange={(event) => setForm({ ...form, starts_at: event.target.value })} required /></label>
@@ -93,7 +95,7 @@ export default function Admin() {
     <section className="mt-6 overflow-hidden rounded-2xl border bg-card">
       <div className="flex items-center justify-between border-b p-4"><div><h2 className="font-semibold">Accounts</h2><p className="text-xs text-muted-foreground">{users.length} total</p></div><Button variant="ghost" size="sm" onClick={load}><RefreshCw className="h-4 w-4" /> Refresh</Button></div>
       {loading ? <p className="p-6 text-muted-foreground">Loading accounts…</p> : <div className="divide-y">{users.map((user) => <div key={user.id} className="grid items-center gap-3 p-4 md:grid-cols-[minmax(0,1fr)_7rem_11rem_9rem_auto]">
-        <p className="truncate font-medium">{user.email}</p>
+        <div className="min-w-0"><p className="truncate font-medium">{user.display_name || 'Unnamed user'}</p><p className="truncate text-xs text-muted-foreground">{user.email}{user.mobile ? ` · ${user.mobile}` : ''}</p></div>
         <span className="text-sm capitalize text-muted-foreground">{user.role}</span>
         {user.role === 'admin' ? <span className="text-sm text-muted-foreground">No expiry</span> : <label className="text-xs text-muted-foreground">Starts<Input type="date" value={user.starts_at || ''} onChange={(event) => update(user.id, { starts_at: event.target.value })} className="mt-1 h-9" /></label>}
         {user.role === 'admin' ? <span className="text-sm capitalize text-muted-foreground">Active</span> : <Select value={user.status} onValueChange={(status) => update(user.id, { status })}><SelectTrigger aria-label={`Status for ${user.email}`}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Active</SelectItem><SelectItem value="suspended">Suspended</SelectItem></SelectContent></Select>}
