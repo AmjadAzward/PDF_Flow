@@ -8,8 +8,9 @@ import PasswordInput from '@/components/common/PasswordInput';
 import ToolPageHeader from '@/components/common/ToolPageHeader';
 import SiteHeader from '@/components/common/SiteHeader';
 import { toast } from '@/components/ui/use-toast';
+import { addDays, todayIso } from '@/lib/accountAccess';
 
-const emptyForm = { email: '', password: '' };
+const emptyForm = () => ({ email: '', password: '', starts_at: todayIso() });
 
 export default function Admin() {
   const [users, setUsers] = useState([]);
@@ -40,7 +41,7 @@ export default function Admin() {
   useEffect(() => { load(); }, [load]);
   const create = async (event) => {
     event.preventDefault(); setCreating(true);
-    try { await call('create', form); setForm(emptyForm); await load(); toast({ title: 'Account created', description: `${form.email} can now sign in.` }); }
+    try { await call('create', form); setForm(emptyForm()); await load(); toast({ title: 'Account created', description: `${form.email} is active for 30 days from ${form.starts_at}.` }); }
     catch (error) { toast({ variant: 'destructive', title: 'Could not create user', description: error.message }); }
     finally { setCreating(false); }
   };
@@ -61,20 +62,23 @@ export default function Admin() {
   return <div className="min-h-screen bg-background"><SiteHeader /><main className="mx-auto max-w-5xl px-5 pb-24 pt-14">
     <ToolPageHeader icon={ShieldCheck} title="User management" description="Create user accounts, reset passwords, and control access." />
     <section className="mt-10 rounded-2xl border bg-card p-5">
-      <div className="mb-5"><h2 className="text-lg font-semibold">Create account</h2><p className="mt-1 text-sm text-muted-foreground">All accounts receive access to the complete PdfFlow toolset.</p></div>
-      <form onSubmit={create} className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+      <div className="mb-5"><h2 className="text-lg font-semibold">Create account</h2><p className="mt-1 text-sm text-muted-foreground">Each user account remains active for 30 days from its selected start date.</p></div>
+      <form onSubmit={create} className="grid gap-3 md:grid-cols-2">
         <Input type="email" placeholder="Email address" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} required />
         <PasswordInput minLength={8} placeholder="Temporary password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required />
-        <Button type="submit" disabled={creating}><UserPlus className="h-4 w-4" /> {creating ? 'Creating…' : 'Create'}</Button>
+        <label className="space-y-1.5 text-sm font-medium">Start date<Input type="date" value={form.starts_at} onChange={(event) => setForm({ ...form, starts_at: event.target.value })} required /></label>
+        <label className="space-y-1.5 text-sm font-medium">Expiry date<Input type="date" value={addDays(form.starts_at, 30)} readOnly className="bg-muted" /></label>
+        <Button type="submit" disabled={creating} className="md:col-span-2"><UserPlus className="h-4 w-4" /> {creating ? 'Creating…' : 'Create user account'}</Button>
       </form>
     </section>
     <section className="mt-6 overflow-hidden rounded-2xl border bg-card">
       <div className="flex items-center justify-between border-b p-4"><div><h2 className="font-semibold">Accounts</h2><p className="text-xs text-muted-foreground">{users.length} total</p></div><Button variant="ghost" size="sm" onClick={load}><RefreshCw className="h-4 w-4" /> Refresh</Button></div>
-      {loading ? <p className="p-6 text-muted-foreground">Loading accounts…</p> : <div className="divide-y">{users.map((user) => <div key={user.id} className="grid items-center gap-3 p-4 md:grid-cols-[minmax(0,1fr)_7rem_9rem_auto]">
+      {loading ? <p className="p-6 text-muted-foreground">Loading accounts…</p> : <div className="divide-y">{users.map((user) => <div key={user.id} className="grid items-center gap-3 p-4 md:grid-cols-[minmax(0,1fr)_7rem_11rem_9rem_auto]">
         <p className="truncate font-medium">{user.email}</p>
         <span className="text-sm capitalize text-muted-foreground">{user.role}</span>
+        {user.role === 'admin' ? <span className="text-sm text-muted-foreground">No expiry</span> : <label className="text-xs text-muted-foreground">Starts<Input type="date" value={user.starts_at || ''} onChange={(event) => update(user.id, { starts_at: event.target.value })} className="mt-1 h-9" /></label>}
         {user.role === 'admin' ? <span className="text-sm capitalize text-muted-foreground">Active</span> : <Select value={user.status} onValueChange={(status) => update(user.id, { status })}><SelectTrigger aria-label={`Status for ${user.email}`}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Active</SelectItem><SelectItem value="suspended">Suspended</SelectItem></SelectContent></Select>}
-        <div className="flex justify-end gap-1">{user.role !== 'admin' && <><Button variant="outline" size="sm" onClick={() => reset(user.email)}>Reset password</Button><Button variant="ghost" size="icon" aria-label={`Delete ${user.email}`} onClick={() => remove(user.id)}><Trash2 className="h-4 w-4" /></Button></>}</div>
+        <div className="flex items-center justify-end gap-1">{user.role !== 'admin' && <><span className="mr-2 hidden text-xs text-muted-foreground xl:inline">Expires {user.expires_at}</span><Button variant="outline" size="sm" onClick={() => reset(user.email)}>Reset password</Button><Button variant="ghost" size="icon" aria-label={`Delete ${user.email}`} onClick={() => remove(user.id)}><Trash2 className="h-4 w-4" /></Button></>}</div>
       </div>)}</div>}
     </section>
   </main></div>;

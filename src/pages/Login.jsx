@@ -8,6 +8,7 @@ import { LogIn, Mail, Lock, Loader2 } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
 import { safeReturnTo } from "@/lib/authReturnTo";
 import PasswordInput from "@/components/common/PasswordInput";
+import { accountAccessError } from "@/lib/accountAccess";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -26,7 +27,12 @@ export default function Login() {
       if (!supabase) throw new Error('Supabase is not configured yet.');
       const { data, error: signInError } = await supabase.auth.signInWithPassword({ email, password });
       if (signInError) throw signInError;
-      const { data: profile } = await supabase.from('profiles').select('role').eq('id', data.user.id).single();
+      const { data: profile } = await supabase.from('profiles').select('role,status,starts_at,expires_at').eq('id', data.user.id).single();
+      const accessError = accountAccessError(profile);
+      if (accessError) {
+        await supabase.auth.signOut();
+        throw new Error(accessError);
+      }
       window.location.href = returnTo === '/' && profile?.role === 'admin' ? '/admin' : returnTo;
     } catch (err) {
       setError(err.message || "Invalid email or password");
