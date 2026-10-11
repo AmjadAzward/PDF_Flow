@@ -69,17 +69,13 @@ export default function Admin() {
     catch (error) { toast({ variant: 'destructive', title: 'Could not create user', description: error.message }); }
     finally { setCreating(false); }
   };
-  const reset = async (email) => {
-    try { await call('reset', { email }); toast({ title: 'Password reset email sent' }); }
-    catch (error) { toast({ variant: 'destructive', title: 'Reset failed', description: error.message }); }
-  };
   const extend = async (id, email) => {
     try { const result = await call('extend', { id }); setEditing((current) => current?.id === id ? { ...current, expires_at: result.expires_at, status: 'active' } : current); await load(); toast({ title: 'Membership extended', description: `${email} is active until ${result.expires_at}.` }); }
     catch (error) { toast({ variant: 'destructive', title: 'Extension failed', description: error.message }); }
   };
   const saveEdit = async (event) => {
     event.preventDefault(); setSaving(true);
-    try { await call('update', { id: editing.id, full_name: editing.display_name, email: editing.email, mobile: editing.mobile, starts_at: editing.starts_at, expires_at: editing.expires_at, status: editing.status }); setEditing(null); await load(); toast({ title: 'User updated' }); }
+    try { await call('update', { id: editing.id, full_name: editing.display_name, email: editing.email, mobile: editing.mobile, starts_at: editing.starts_at, expires_at: editing.expires_at, status: editing.status, password: editing.password }); setEditing(null); await load(); toast({ title: 'User updated' }); }
     catch (error) { toast({ variant: 'destructive', title: 'Update failed', description: error.message }); }
     finally { setSaving(false); }
   };
@@ -112,7 +108,7 @@ export default function Admin() {
           <td className="px-3 py-4 text-sm">{user.starts_at || user.created_at?.slice(0, 10) || 'Not available'}</td>
           <td className="px-3 py-4 text-sm">{user.role === 'admin' ? 'No expiry' : user.expires_at}</td>
           <td className="px-3 py-4 text-sm">{user.status === 'active' ? 'Active' : 'Disabled'}</td>
-          <td className="px-5 py-4"><div className="flex items-center justify-end gap-1">{user.role !== 'admin' && <><Button variant="ghost" size="icon" aria-label={`Edit ${user.email}`} onClick={() => setEditing({ ...user })} className="hover:bg-primary/10 hover:text-primary"><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="icon" aria-label={`Delete ${user.email}`} onClick={() => setDeleting(user)} className="hover:bg-primary/10 hover:text-primary"><Trash2 className="h-4 w-4" /></Button></>}</div></td>
+          <td className="px-5 py-4"><div className="flex items-center justify-end gap-1">{user.role !== 'admin' && <><Button variant="ghost" size="icon" aria-label={`Edit ${user.email}`} onClick={() => setEditing({ ...user, password: '' })} className="hover:bg-primary/10 hover:text-primary"><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="icon" aria-label={`Delete ${user.email}`} onClick={() => setDeleting(user)} className="hover:bg-primary/10 hover:text-primary"><Trash2 className="h-4 w-4" /></Button></>}</div></td>
         </tr>)}</tbody>
       </table></div>}
     </section>
@@ -123,7 +119,8 @@ export default function Admin() {
       <label className="space-y-1 text-sm">Start date<Input type="date" value={editing.starts_at || ''} onChange={(event) => setEditing({ ...editing, starts_at: event.target.value, expires_at: addDays(event.target.value, 30) })} required /></label>
       <label className="space-y-1 text-sm">Expiry date<Input type="date" min={editing.starts_at || undefined} value={editing.expires_at || ''} onChange={(event) => setEditing({ ...editing, expires_at: event.target.value })} required /></label>
       <Select value={editing.status} onValueChange={(status) => setEditing({ ...editing, status })}><SelectTrigger className="sm:col-span-2"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Active</SelectItem><SelectItem value="suspended">Disabled</SelectItem></SelectContent></Select>
-      <div className="flex flex-wrap gap-2 border-y py-3 sm:col-span-2"><Button type="button" variant="outline" onClick={() => extend(editing.id, editing.email)}><CalendarPlus className="h-4 w-4" /> Add 1 month</Button><Button type="button" variant="outline" onClick={() => reset(editing.email)}>Reset password</Button></div>
+      <label className="space-y-1 text-sm sm:col-span-2">New password <span className="text-xs text-muted-foreground">(leave blank to keep current)</span><div className="flex gap-2"><PasswordInput minLength={editing.password ? 10 : undefined} maxLength={10} placeholder="Keep current password" value={editing.password || ''} onChange={(event) => setEditing({ ...editing, password: event.target.value })} /><Button type="button" variant="outline" size="icon" aria-label="Generate new password" onClick={() => setEditing({ ...editing, password: generatePassword() })}><RefreshCw className="h-4 w-4" /></Button></div></label>
+      <div className="flex flex-wrap gap-2 border-y py-3 sm:col-span-2"><Button type="button" variant="outline" onClick={() => extend(editing.id, editing.email)}><CalendarPlus className="h-4 w-4" /> Add 1 month</Button></div>
       <DialogFooter className="sm:col-span-2"><Button type="button" variant="outline" onClick={() => setEditing(null)}>Cancel</Button><Button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save changes'}</Button></DialogFooter>
     </form>}</DialogContent></Dialog>
     <AlertDialog open={Boolean(deleting)} onOpenChange={(open) => !open && setDeleting(null)}><AlertDialogContent className="max-w-sm rounded-2xl"><AlertDialogHeader><div className="mb-2 grid h-11 w-11 place-items-center rounded-xl bg-destructive/10 text-destructive"><Trash2 className="h-5 w-5" /></div><AlertDialogTitle>Delete user account?</AlertDialogTitle><AlertDialogDescription>This will permanently delete {deleting?.display_name || deleting?.email} and their login access. This action cannot be undone.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter className="mt-2"><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => remove(deleting.id, deleting.email)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
