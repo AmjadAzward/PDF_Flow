@@ -37,9 +37,9 @@ Deno.serve(async (req) => {
       return json({ user: data.user });
     }
     if (body.action === 'update') {
-      const { data: target } = await admin.from('profiles').select('role').eq('id', body.id).single();
+      const { data: target } = await admin.from('profiles').select('role,starts_at').eq('id', body.id).single();
       if (target?.role === 'admin') throw new Error('The owner admin account cannot be changed');
-      const changes: Record<string, string> = {}; if (body.status) changes.status = body.status; if (body.starts_at && /^\d{4}-\d{2}-\d{2}$/.test(body.starts_at)) { changes.starts_at = body.starts_at; changes.expires_at = addDays(body.starts_at, 30); }
+      const changes: Record<string, string> = {}; if (body.status) changes.status = body.status; if (body.starts_at && /^\d{4}-\d{2}-\d{2}$/.test(body.starts_at)) { changes.starts_at = body.starts_at; changes.expires_at = addDays(body.starts_at, 30); } if (body.expires_at) { if (!/^\d{4}-\d{2}-\d{2}$/.test(body.expires_at) || body.expires_at <= target.starts_at) throw new Error('Expiry date must be after the start date'); changes.expires_at = body.expires_at; }
       const { error } = await admin.from('profiles').update(changes).eq('id', body.id); if (error) throw error;
       if (body.status) await admin.auth.admin.updateUserById(body.id, { ban_duration: body.status === 'suspended' ? '876000h' : 'none' });
       return json({ ok: true });
