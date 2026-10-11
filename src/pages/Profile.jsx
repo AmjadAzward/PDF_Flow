@@ -5,7 +5,7 @@ import ToolPageHeader from '@/components/common/ToolPageHeader';
 import { useAuth } from '@/lib/AuthContext';
 
 function Detail({ icon: Icon, label, value }) {
-  return <div className="flex min-h-28 items-center gap-4 rounded-2xl border bg-background p-5">
+  return <div className="flex min-h-20 items-center gap-3 rounded-2xl border bg-background p-4">
     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="h-5 w-5" /></span>
     <span className="min-w-0"><span className="block text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</span><span className="mt-1 block whitespace-nowrap text-sm font-medium sm:text-base">{value}</span></span>
   </div>;
