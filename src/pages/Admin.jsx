@@ -103,14 +103,17 @@ export default function Admin() {
     </section>
     <section className="mt-6 overflow-hidden rounded-2xl border bg-card">
       <div className="flex items-center justify-between border-b p-4"><div><h2 className="font-semibold">Accounts</h2><p className="text-xs text-muted-foreground">{users.length} total</p></div><Button variant="ghost" size="sm" onClick={load}><RefreshCw className="h-4 w-4" /> Refresh</Button></div>
-      {loading ? <p className="p-6 text-muted-foreground">Loading accounts…</p> : <div className="divide-y">{users.map((user) => <div key={user.id} className="grid items-center gap-3 p-4 lg:grid-cols-[minmax(12rem,1fr)_6rem_8rem_8rem_7rem_auto]">
-        <div className="min-w-0"><p className="truncate font-medium">{user.display_name || 'Unnamed user'}</p><p className="truncate text-xs text-muted-foreground">{user.email}{user.mobile ? ` · ${user.mobile}` : ''}</p></div>
-        <span className="text-sm capitalize text-muted-foreground">{user.role}</span>
-        <div><span className="block text-xs text-muted-foreground">Starts</span><span className="text-sm">{user.role === 'admin' ? 'No expiry' : user.starts_at}</span></div>
-        <div><span className="block text-xs text-muted-foreground">Expires</span><span className="text-sm">{user.role === 'admin' ? 'No expiry' : user.expires_at}</span></div>
-        <div><span className="block text-xs text-muted-foreground">Status</span><span className="text-sm">{user.status === 'active' ? 'Active' : 'Disabled'}</span></div>
-        <div className="flex flex-wrap items-center justify-end gap-1">{user.role !== 'admin' && <><Button variant="outline" size="icon" aria-label={`Edit ${user.email}`} onClick={() => setEditing({ ...user })}><Pencil className="h-4 w-4" /></Button><Button variant="outline" size="sm" onClick={() => extend(user.id, user.email)}><CalendarPlus className="h-4 w-4" /> +1 month</Button><Button variant="outline" size="sm" onClick={() => reset(user.email)}>Reset password</Button><Button variant="ghost" size="icon" aria-label={`Delete ${user.email}`} onClick={() => remove(user.id, user.email)}><Trash2 className="h-4 w-4" /></Button></>}</div>
-      </div>)}</div>}
+      {loading ? <p className="p-6 text-muted-foreground">Loading accounts…</p> : <div className="overflow-x-auto"><table className="w-full min-w-[68rem] table-fixed text-left">
+        <thead className="border-b bg-muted/35 text-xs uppercase tracking-wider text-muted-foreground"><tr><th className="w-[28%] px-5 py-3 font-medium">Account</th><th className="w-[8%] px-3 py-3 font-medium">Role</th><th className="w-[10%] px-3 py-3 font-medium">Starts</th><th className="w-[10%] px-3 py-3 font-medium">Expires</th><th className="w-[8%] px-3 py-3 font-medium">Status</th><th className="w-[36%] px-5 py-3 text-right font-medium">Actions</th></tr></thead>
+        <tbody className="divide-y">{users.map((user) => <tr key={user.id} className="align-middle">
+          <td className="px-5 py-4"><p className="truncate font-medium">{user.display_name || 'Unnamed user'}</p><p className="truncate text-xs text-muted-foreground">{user.email}{user.mobile ? ` · ${user.mobile}` : ''}</p></td>
+          <td className="px-3 py-4 text-sm capitalize text-muted-foreground">{user.role}</td>
+          <td className="px-3 py-4 text-sm">{user.role === 'admin' ? '—' : user.starts_at}</td>
+          <td className="px-3 py-4 text-sm">{user.role === 'admin' ? 'No expiry' : user.expires_at}</td>
+          <td className="px-3 py-4 text-sm">{user.status === 'active' ? 'Active' : 'Disabled'}</td>
+          <td className="px-5 py-4"><div className="flex items-center justify-end gap-1">{user.role !== 'admin' && <><Button variant="outline" size="icon" aria-label={`Edit ${user.email}`} onClick={() => setEditing({ ...user })}><Pencil className="h-4 w-4" /></Button><Button variant="outline" size="sm" onClick={() => extend(user.id, user.email)}><CalendarPlus className="h-4 w-4" /> +1 month</Button><Button variant="outline" size="sm" onClick={() => reset(user.email)}>Reset password</Button><Button variant="ghost" size="icon" aria-label={`Delete ${user.email}`} onClick={() => remove(user.id, user.email)}><Trash2 className="h-4 w-4" /></Button></>}</div></td>
+        </tr>)}</tbody>
+      </table></div>}
     </section>
     <Dialog open={Boolean(editing)} onOpenChange={(open) => !open && setEditing(null)}><DialogContent className="max-w-xl rounded-2xl"><DialogHeader><DialogTitle>Edit user account</DialogTitle><DialogDescription>Update contact details, membership dates, and account access.</DialogDescription></DialogHeader>{editing && <form onSubmit={saveEdit} className="grid gap-3 sm:grid-cols-2">
       <Input placeholder="Full name" value={editing.display_name || ''} onChange={(event) => setEditing({ ...editing, display_name: event.target.value })} required />
