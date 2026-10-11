@@ -9,7 +9,7 @@ import ToolPageHeader from '@/components/common/ToolPageHeader';
 import SiteHeader from '@/components/common/SiteHeader';
 import { toast } from '@/components/ui/use-toast';
 
-const emptyForm = { email: '', password: '', role: 'user' };
+const emptyForm = { email: '', password: '' };
 
 export default function Admin() {
   const [users, setUsers] = useState([]);
@@ -59,23 +59,22 @@ export default function Admin() {
   };
 
   return <div className="min-h-screen bg-background"><SiteHeader /><main className="mx-auto max-w-5xl px-5 pb-24 pt-14">
-    <ToolPageHeader icon={ShieldCheck} title="Admin dashboard" description="Create user and administrator accounts, reset passwords, and control access." />
+    <ToolPageHeader icon={ShieldCheck} title="User management" description="Create user accounts, reset passwords, and control access." />
     <section className="mt-10 rounded-2xl border bg-card p-5">
       <div className="mb-5"><h2 className="text-lg font-semibold">Create account</h2><p className="mt-1 text-sm text-muted-foreground">All accounts receive access to the complete PdfFlow toolset.</p></div>
-      <form onSubmit={create} className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_10rem_auto]">
+      <form onSubmit={create} className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
         <Input type="email" placeholder="Email address" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} required />
         <PasswordInput minLength={8} placeholder="Temporary password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required />
-        <Select value={form.role} onValueChange={(role) => setForm({ ...form, role })}><SelectTrigger aria-label="Account role"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="user">User</SelectItem><SelectItem value="admin">Admin</SelectItem></SelectContent></Select>
         <Button type="submit" disabled={creating}><UserPlus className="h-4 w-4" /> {creating ? 'Creating…' : 'Create'}</Button>
       </form>
     </section>
     <section className="mt-6 overflow-hidden rounded-2xl border bg-card">
       <div className="flex items-center justify-between border-b p-4"><div><h2 className="font-semibold">Accounts</h2><p className="text-xs text-muted-foreground">{users.length} total</p></div><Button variant="ghost" size="sm" onClick={load}><RefreshCw className="h-4 w-4" /> Refresh</Button></div>
-      {loading ? <p className="p-6 text-muted-foreground">Loading accounts…</p> : <div className="divide-y">{users.map((user) => <div key={user.id} className="grid items-center gap-3 p-4 md:grid-cols-[minmax(0,1fr)_8rem_9rem_auto]">
+      {loading ? <p className="p-6 text-muted-foreground">Loading accounts…</p> : <div className="divide-y">{users.map((user) => <div key={user.id} className="grid items-center gap-3 p-4 md:grid-cols-[minmax(0,1fr)_7rem_9rem_auto]">
         <p className="truncate font-medium">{user.email}</p>
-        <Select value={user.role} onValueChange={(role) => update(user.id, { role })}><SelectTrigger aria-label={`Role for ${user.email}`}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="user">User</SelectItem><SelectItem value="admin">Admin</SelectItem></SelectContent></Select>
-        <Select value={user.status} onValueChange={(status) => update(user.id, { status })}><SelectTrigger aria-label={`Status for ${user.email}`}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Active</SelectItem><SelectItem value="suspended">Suspended</SelectItem></SelectContent></Select>
-        <div className="flex justify-end gap-1"><Button variant="outline" size="sm" onClick={() => reset(user.email)}>Reset password</Button><Button variant="ghost" size="icon" aria-label={`Delete ${user.email}`} onClick={() => remove(user.id)}><Trash2 className="h-4 w-4" /></Button></div>
+        <span className="text-sm capitalize text-muted-foreground">{user.role}</span>
+        {user.role === 'admin' ? <span className="text-sm capitalize text-muted-foreground">Active</span> : <Select value={user.status} onValueChange={(status) => update(user.id, { status })}><SelectTrigger aria-label={`Status for ${user.email}`}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Active</SelectItem><SelectItem value="suspended">Suspended</SelectItem></SelectContent></Select>}
+        <div className="flex justify-end gap-1">{user.role !== 'admin' && <><Button variant="outline" size="sm" onClick={() => reset(user.email)}>Reset password</Button><Button variant="ghost" size="icon" aria-label={`Delete ${user.email}`} onClick={() => remove(user.id)}><Trash2 className="h-4 w-4" /></Button></>}</div>
       </div>)}</div>}
     </section>
   </main></div>;

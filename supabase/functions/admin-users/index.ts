@@ -25,11 +25,13 @@ Deno.serve(async (req) => {
     }
     if (body.action === 'create') {
       const { data, error } = await admin.auth.admin.createUser({ email: body.email, password: body.password, email_confirm: true }); if (error) throw error;
-      await admin.from('profiles').upsert({ id: data.user.id, email: body.email, role: body.role || 'user', plan: 'pro', status: 'active' });
+      await admin.from('profiles').upsert({ id: data.user.id, email: body.email, role: 'user', plan: 'pro', status: 'active' });
       return json({ user: data.user });
     }
     if (body.action === 'update') {
-      const changes: Record<string, string> = {}; if (body.role) changes.role = body.role; if (body.status) changes.status = body.status;
+      const { data: target } = await admin.from('profiles').select('role').eq('id', body.id).single();
+      if (target?.role === 'admin') throw new Error('The owner admin account cannot be changed');
+      const changes: Record<string, string> = {}; if (body.status) changes.status = body.status;
       const { error } = await admin.from('profiles').update(changes).eq('id', body.id); if (error) throw error;
       if (body.status) await admin.auth.admin.updateUserById(body.id, { ban_duration: body.status === 'suspended' ? '876000h' : 'none' });
       return json({ ok: true });
@@ -38,7 +40,7 @@ Deno.serve(async (req) => {
       const client = createClient(url, anon); const { error } = await client.auth.resetPasswordForEmail(body.email, { redirectTo: `${req.headers.get('origin') || ''}/reset-password` }); if (error) throw error;
       return json({ ok: true });
     }
-    if (body.action === 'delete') { const { error } = await admin.auth.admin.deleteUser(body.id); if (error) throw error; return json({ ok: true }); }
+    if (body.action === 'delete') { const { data: target } = await admin.from('profiles').select('role').eq('id', body.id).single(); if (target?.role === 'admin') throw new Error('The owner admin account cannot be deleted'); const { error } = await admin.auth.admin.deleteUser(body.id); if (error) throw error; return json({ ok: true }); }
     throw new Error('Unknown action');
   } catch (error) { return json({ error: error.message }, 400); }
 });
