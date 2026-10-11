@@ -2,7 +2,7 @@ import React from 'react';
 import { useLocation } from 'react-router-dom';
 import QuickTools from '@/components/home/QuickTools';
 
-const hiddenPaths = ['/', '/login', '/register', '/forgot-password', '/reset-password', '/oauth-consent'];
+const hiddenPaths = ['/', '/login', '/register', '/forgot-password', '/reset-password', '/oauth-consent', '/profile', '/admin'];
 
 export default function GlobalQuickTools() {
   const { pathname } = useLocation();
