@@ -69,10 +69,6 @@ export default function Admin() {
     catch (error) { toast({ variant: 'destructive', title: 'Could not create user', description: error.message }); }
     finally { setCreating(false); }
   };
-  const extend = async (id, email) => {
-    try { const result = await call('extend', { id }); setEditing((current) => current?.id === id ? { ...current, expires_at: result.expires_at, status: 'active' } : current); await load(); toast({ title: 'Membership extended', description: `${email} is active until ${result.expires_at}.` }); }
-    catch (error) { toast({ variant: 'destructive', title: 'Extension failed', description: error.message }); }
-  };
   const saveEdit = async (event) => {
     event.preventDefault(); setSaving(true);
     try { await call('update', { id: editing.id, full_name: editing.display_name, email: editing.email, mobile: editing.mobile, starts_at: editing.starts_at, expires_at: editing.expires_at, status: editing.status, password: editing.password }); setEditing(null); await load(); toast({ title: 'User updated' }); }
@@ -117,7 +113,7 @@ export default function Admin() {
       <Input type="tel" placeholder="Mobile with country code" value={editing.mobile || ''} onChange={(event) => setEditing({ ...editing, mobile: event.target.value })} required />
       <Input type="email" placeholder="Email address" value={editing.email || ''} onChange={(event) => setEditing({ ...editing, email: event.target.value })} required className="sm:col-span-2" />
       <label className="space-y-1 text-sm">Start date<Input type="date" value={editing.starts_at || ''} onChange={(event) => setEditing({ ...editing, starts_at: event.target.value, expires_at: addDays(event.target.value, 30) })} required /></label>
-      <label className="space-y-1 text-sm">Expiry date<div className="flex gap-2"><Input type="date" min={editing.starts_at || undefined} value={editing.expires_at || ''} onChange={(event) => setEditing({ ...editing, expires_at: event.target.value })} required /><Button type="button" variant="outline" className="shrink-0 px-3" aria-label="Add one month to expiry date" title="Add one month" onClick={() => extend(editing.id, editing.email)}><CalendarPlus className="h-4 w-4" /> +1</Button></div></label>
+      <label className="space-y-1 text-sm">Expiry date<div className="flex gap-2"><Input type="date" min={editing.starts_at || undefined} value={editing.expires_at || ''} onChange={(event) => setEditing({ ...editing, expires_at: event.target.value })} required /><Button type="button" variant="outline" className="shrink-0 px-3" aria-label="Add one month to expiry date" title="Add one month" onClick={() => setEditing({ ...editing, expires_at: addDays(editing.expires_at, 30) })}><CalendarPlus className="h-4 w-4" /> +1</Button></div></label>
       <Select value={editing.status} onValueChange={(status) => setEditing({ ...editing, status })}><SelectTrigger className="sm:col-span-2"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Active</SelectItem><SelectItem value="suspended">Disabled</SelectItem></SelectContent></Select>
       <label className="space-y-1 text-sm sm:col-span-2">New password <span className="text-xs text-muted-foreground">(leave blank to keep current)</span><div className="flex gap-2"><PasswordInput minLength={editing.password ? 10 : undefined} maxLength={10} placeholder="Keep current password" value={editing.password || ''} onChange={(event) => setEditing({ ...editing, password: event.target.value })} /><Button type="button" variant="outline" size="icon" aria-label="Generate new password" onClick={() => setEditing({ ...editing, password: generatePassword() })}><RefreshCw className="h-4 w-4" /></Button></div></label>
       <DialogFooter className="sm:col-span-2"><Button type="button" variant="outline" onClick={() => setEditing(null)}>Cancel</Button><Button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save changes'}</Button></DialogFooter>
