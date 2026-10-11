@@ -7,7 +7,7 @@ import { useAuth } from '@/lib/AuthContext';
 function Detail({ icon: Icon, label, value }) {
   return <div className="flex items-center gap-4 rounded-2xl border bg-background p-4">
     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="h-5 w-5" /></span>
-    <span className="min-w-0"><span className="block text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</span><span className="mt-0.5 block truncate font-medium">{value}</span></span>
+    <span className="min-w-0"><span className="block text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</span><span className="mt-0.5 block break-all font-medium">{value}</span></span>
   </div>;
 }
 
