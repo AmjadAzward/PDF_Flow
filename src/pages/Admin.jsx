@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { RefreshCw, ShieldCheck, Trash2, UserPlus } from 'lucide-react';
+import { CalendarPlus, RefreshCw, ShieldCheck, Trash2, UserPlus } from 'lucide-react';
 import { supabase } from '@/api/supabaseClient';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -53,6 +53,10 @@ export default function Admin() {
     try { await call('reset', { email }); toast({ title: 'Password reset email sent' }); }
     catch (error) { toast({ variant: 'destructive', title: 'Reset failed', description: error.message }); }
   };
+  const extend = async (id, email) => {
+    try { const result = await call('extend', { id }); await load(); toast({ title: 'Membership extended', description: `${email} is active until ${result.expires_at}.` }); }
+    catch (error) { toast({ variant: 'destructive', title: 'Extension failed', description: error.message }); }
+  };
   const remove = async (id) => {
     if (!confirm('Delete this account permanently?')) return;
     try { await call('delete', { id }); await load(); }
@@ -78,7 +82,7 @@ export default function Admin() {
         <span className="text-sm capitalize text-muted-foreground">{user.role}</span>
         {user.role === 'admin' ? <span className="text-sm text-muted-foreground">No expiry</span> : <label className="text-xs text-muted-foreground">Starts<Input type="date" value={user.starts_at || ''} onChange={(event) => update(user.id, { starts_at: event.target.value })} className="mt-1 h-9" /></label>}
         {user.role === 'admin' ? <span className="text-sm capitalize text-muted-foreground">Active</span> : <Select value={user.status} onValueChange={(status) => update(user.id, { status })}><SelectTrigger aria-label={`Status for ${user.email}`}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Active</SelectItem><SelectItem value="suspended">Suspended</SelectItem></SelectContent></Select>}
-        <div className="flex items-center justify-end gap-1">{user.role !== 'admin' && <><span className="mr-2 hidden text-xs text-muted-foreground xl:inline">Expires {user.expires_at}</span><Button variant="outline" size="sm" onClick={() => reset(user.email)}>Reset password</Button><Button variant="ghost" size="icon" aria-label={`Delete ${user.email}`} onClick={() => remove(user.id)}><Trash2 className="h-4 w-4" /></Button></>}</div>
+        <div className="flex flex-wrap items-center justify-end gap-1">{user.role !== 'admin' && <><span className="mr-2 hidden text-xs text-muted-foreground xl:inline">Expires {user.expires_at}</span><Button variant="outline" size="sm" onClick={() => extend(user.id, user.email)}><CalendarPlus className="h-4 w-4" /> +1 month</Button><Button variant="outline" size="sm" onClick={() => reset(user.email)}>Reset password</Button><Button variant="ghost" size="icon" aria-label={`Delete ${user.email}`} onClick={() => remove(user.id)}><Trash2 className="h-4 w-4" /></Button></>}</div>
       </div>)}</div>}
     </section>
   </main></div>;

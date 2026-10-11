@@ -26,16 +26,25 @@ Deno.serve(async (req) => {
     if (body.action === 'create') {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(body.starts_at || '')) throw new Error('A valid account start date is required');
       const { data, error } = await admin.auth.admin.createUser({ email: body.email, password: body.password, email_confirm: true }); if (error) throw error;
-      await admin.from('profiles').upsert({ id: data.user.id, email: body.email, role: 'user', plan: 'pro', status: 'active', starts_at: body.starts_at });
+      await admin.from('profiles').upsert({ id: data.user.id, email: body.email, role: 'user', plan: 'pro', status: 'active', starts_at: body.starts_at, expires_at: addDays(body.starts_at, 30) });
       return json({ user: data.user });
     }
     if (body.action === 'update') {
       const { data: target } = await admin.from('profiles').select('role').eq('id', body.id).single();
       if (target?.role === 'admin') throw new Error('The owner admin account cannot be changed');
-      const changes: Record<string, string> = {}; if (body.status) changes.status = body.status; if (body.starts_at && /^\d{4}-\d{2}-\d{2}$/.test(body.starts_at)) changes.starts_at = body.starts_at;
+      const changes: Record<string, string> = {}; if (body.status) changes.status = body.status; if (body.starts_at && /^\d{4}-\d{2}-\d{2}$/.test(body.starts_at)) { changes.starts_at = body.starts_at; changes.expires_at = addDays(body.starts_at, 30); }
       const { error } = await admin.from('profiles').update(changes).eq('id', body.id); if (error) throw error;
       if (body.status) await admin.auth.admin.updateUserById(body.id, { ban_duration: body.status === 'suspended' ? '876000h' : 'none' });
       return json({ ok: true });
+    }
+    if (body.action === 'extend') {
+      const { data: target, error: targetError } = await admin.from('profiles').select('role,expires_at').eq('id', body.id).single(); if (targetError) throw targetError;
+      if (target.role === 'admin') throw new Error('The owner admin account does not expire');
+      const today = new Date().toISOString().slice(0, 10);
+      const baseDate = target.expires_at > today ? target.expires_at : today;
+      const expiresAt = addDays(baseDate, 30);
+      const { error } = await admin.from('profiles').update({ expires_at: expiresAt, status: 'active' }).eq('id', body.id); if (error) throw error;
+      return json({ expires_at: expiresAt });
     }
     if (body.action === 'reset') {
       const client = createClient(url, anon); const { error } = await client.auth.resetPasswordForEmail(body.email, { redirectTo: `${req.headers.get('origin') || ''}/reset-password` }); if (error) throw error;
@@ -47,3 +56,5 @@ Deno.serve(async (req) => {
 });
 
 function json(data: unknown, status = 200) { return new Response(JSON.stringify(data), { status, headers: { ...cors, 'Content-Type': 'application/json' } }); }
+
+function addDays(date: string, days: number) { const value = new Date(`${date}T00:00:00Z`); value.setUTCDate(value.getUTCDate() + days); return value.toISOString().slice(0, 10); }
