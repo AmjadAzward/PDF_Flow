@@ -25,6 +25,9 @@ Deno.serve(async (req) => {
     }
     if (body.action === 'create') {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(body.starts_at || '')) throw new Error('A valid account start date is required');
+      const password = String(body.password || '');
+      const specialCount = (password.match(/[^A-Za-z0-9]/g) || []).length;
+      if (password.length !== 10 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password) || specialCount !== 1) throw new Error('Password must be exactly 10 characters with letters, numbers, and one special character');
       const { data, error } = await admin.auth.admin.createUser({ email: body.email, password: body.password, email_confirm: true }); if (error) throw error;
       await admin.from('profiles').upsert({ id: data.user.id, email: body.email, role: 'user', plan: 'pro', status: 'active', starts_at: body.starts_at, expires_at: addDays(body.starts_at, 30) });
       return json({ user: data.user });

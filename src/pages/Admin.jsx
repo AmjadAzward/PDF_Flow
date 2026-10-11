@@ -10,7 +10,22 @@ import SiteHeader from '@/components/common/SiteHeader';
 import { toast } from '@/components/ui/use-toast';
 import { addDays, todayIso } from '@/lib/accountAccess';
 
-const emptyForm = () => ({ email: '', password: '', starts_at: todayIso() });
+const randomIndex = (length) => crypto.getRandomValues(new Uint32Array(1))[0] % length;
+const pick = (characters) => characters[randomIndex(characters.length)];
+const generatePassword = () => {
+  const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const lower = 'abcdefghijkmnopqrstuvwxyz';
+  const numbers = '23456789';
+  const special = '!@#$%&*?';
+  const all = upper + lower + numbers;
+  const password = [pick(upper), pick(lower), pick(numbers), pick(special), ...Array.from({ length: 6 }, () => pick(all))];
+  for (let index = password.length - 1; index > 0; index -= 1) {
+    const swap = randomIndex(index + 1);
+    [password[index], password[swap]] = [password[swap], password[index]];
+  }
+  return password.join('');
+};
+const emptyForm = () => ({ email: '', password: generatePassword(), starts_at: todayIso() });
 
 export default function Admin() {
   const [users, setUsers] = useState([]);
@@ -69,7 +84,7 @@ export default function Admin() {
       <div className="mb-5"><h2 className="text-lg font-semibold">Create account</h2><p className="mt-1 text-sm text-muted-foreground">Each user account remains active for 30 days from its selected start date.</p></div>
       <form onSubmit={create} className="grid gap-3 md:grid-cols-2">
         <Input type="email" placeholder="Email address" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} required />
-        <PasswordInput minLength={8} placeholder="Temporary password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required />
+        <div className="space-y-1.5"><div className="flex gap-2"><PasswordInput minLength={10} maxLength={10} placeholder="10-character password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required /><Button type="button" variant="outline" onClick={() => setForm({ ...form, password: generatePassword() })}><RefreshCw className="h-4 w-4" /> Generate</Button></div><p className="text-xs text-muted-foreground">10 characters with letters, numbers, and exactly one special character.</p></div>
         <label className="space-y-1.5 text-sm font-medium">Start date<Input type="date" value={form.starts_at} onChange={(event) => setForm({ ...form, starts_at: event.target.value })} required /></label>
         <label className="space-y-1.5 text-sm font-medium">Expiry date<Input type="date" value={addDays(form.starts_at, 30)} readOnly className="bg-muted" /></label>
         <Button type="submit" disabled={creating} className="md:col-span-2"><UserPlus className="h-4 w-4" /> {creating ? 'Creating…' : 'Create user account'}</Button>
