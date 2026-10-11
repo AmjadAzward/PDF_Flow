@@ -72,7 +72,7 @@ export default function Admin() {
     catch (error) { toast({ variant: 'destructive', title: 'Reset failed', description: error.message }); }
   };
   const extend = async (id, email) => {
-    try { const result = await call('extend', { id }); await load(); toast({ title: 'Membership extended', description: `${email} is active until ${result.expires_at}.` }); }
+    try { const result = await call('extend', { id }); setEditing((current) => current?.id === id ? { ...current, expires_at: result.expires_at, status: 'active' } : current); await load(); toast({ title: 'Membership extended', description: `${email} is active until ${result.expires_at}.` }); }
     catch (error) { toast({ variant: 'destructive', title: 'Extension failed', description: error.message }); }
   };
   const saveEdit = async (event) => {
@@ -111,7 +111,7 @@ export default function Admin() {
           <td className="px-3 py-4 text-sm">{user.starts_at || user.created_at?.slice(0, 10) || 'Not available'}</td>
           <td className="px-3 py-4 text-sm">{user.role === 'admin' ? 'No expiry' : user.expires_at}</td>
           <td className="px-3 py-4 text-sm">{user.status === 'active' ? 'Active' : 'Disabled'}</td>
-          <td className="px-5 py-4"><div className="flex items-center justify-end gap-1">{user.role !== 'admin' && <><Button variant="outline" size="icon" aria-label={`Edit ${user.email}`} onClick={() => setEditing({ ...user })}><Pencil className="h-4 w-4" /></Button><Button variant="outline" size="sm" onClick={() => extend(user.id, user.email)}><CalendarPlus className="h-4 w-4" /> +1 month</Button><Button variant="outline" size="sm" onClick={() => reset(user.email)}>Reset password</Button><Button variant="ghost" size="icon" aria-label={`Delete ${user.email}`} onClick={() => remove(user.id, user.email)}><Trash2 className="h-4 w-4" /></Button></>}</div></td>
+          <td className="px-5 py-4"><div className="flex items-center justify-end gap-1">{user.role !== 'admin' && <><Button variant="outline" size="icon" aria-label={`Edit ${user.email}`} onClick={() => setEditing({ ...user })}><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="icon" aria-label={`Delete ${user.email}`} onClick={() => remove(user.id, user.email)}><Trash2 className="h-4 w-4" /></Button></>}</div></td>
         </tr>)}</tbody>
       </table></div>}
     </section>
@@ -122,6 +122,7 @@ export default function Admin() {
       <label className="space-y-1 text-sm">Start date<Input type="date" value={editing.starts_at || ''} onChange={(event) => setEditing({ ...editing, starts_at: event.target.value, expires_at: addDays(event.target.value, 30) })} required /></label>
       <label className="space-y-1 text-sm">Expiry date<Input type="date" min={editing.starts_at || undefined} value={editing.expires_at || ''} onChange={(event) => setEditing({ ...editing, expires_at: event.target.value })} required /></label>
       <Select value={editing.status} onValueChange={(status) => setEditing({ ...editing, status })}><SelectTrigger className="sm:col-span-2"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Active</SelectItem><SelectItem value="suspended">Disabled</SelectItem></SelectContent></Select>
+      <div className="flex flex-wrap gap-2 border-y py-3 sm:col-span-2"><Button type="button" variant="outline" onClick={() => extend(editing.id, editing.email)}><CalendarPlus className="h-4 w-4" /> Add 1 month</Button><Button type="button" variant="outline" onClick={() => reset(editing.email)}>Reset password</Button></div>
       <DialogFooter className="sm:col-span-2"><Button type="button" variant="outline" onClick={() => setEditing(null)}>Cancel</Button><Button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save changes'}</Button></DialogFooter>
     </form>}</DialogContent></Dialog>
   </main></div>;
