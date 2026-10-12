@@ -52,12 +52,12 @@ export default function App() {
         <BrowserTitle />
         <ScrollToTop />
         <Routes>
-          <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Navigate to="/login" replace />} />
           <Route path="/forgot-password" element={<Navigate to="/login" replace />} />
           <Route path="/reset-password" element={<Navigate to="/login" replace />} />
           <Route element={<AccessGate />}>
+            <Route path="/" element={<Home />} />
             <Route path="/editor/:fileId" element={<Editor />} />
             <Route path="/merge" element={<Merge />} /><Route path="/split" element={<Split />} /><Route path="/compress" element={<Compress />} />
             <Route path="/watermark" element={<Watermark />} /><Route path="/page-numbers" element={<PageNumbers />} /><Route path="/rotate" element={<Rotate />} />
