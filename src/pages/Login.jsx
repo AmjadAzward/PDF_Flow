@@ -13,7 +13,7 @@ import { verifyDeviceAccess } from "@/lib/deviceAccess";
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(() => new URLSearchParams(window.location.search).get('reason') === 'idle' ? 'You were logged out after 30 minutes of inactivity.' : '');
   const [loading, setLoading] = useState(false);
   // Post-login destination (e.g. the MCP OAuth consent page sends users here
   // with returnTo so the grant flow can resume). Same-origin paths only.
@@ -25,9 +25,16 @@ export default function Login() {
     setLoading(true);
     try {
       if (!supabase) throw new Error('Supabase is not configured yet.');
-      const { data, error: signInError } = await supabase.auth.signInWithPassword({ email, password });
-      if (signInError) throw signInError;
-      const { data: profile } = await supabase.from('profiles').select('role,status,starts_at,expires_at').eq('id', data.user.id).single();
+      const { data: loginData, error: loginError } = await supabase.functions.invoke('auth-login', { body: { email, password } });
+      if (loginError) {
+        let message = loginError.message;
+        try { message = (await loginError.context?.json())?.error || message; } catch { /* Keep the SDK error. */ }
+        throw new Error(message);
+      }
+      if (loginData?.error) throw new Error(loginData.error);
+      const { data: sessionData, error: sessionError } = await supabase.auth.setSession({ access_token: loginData.access_token, refresh_token: loginData.refresh_token });
+      if (sessionError || !sessionData.user) throw sessionError || new Error('Unable to start your session');
+      const { data: profile } = await supabase.from('profiles').select('role,status,starts_at,expires_at').eq('id', sessionData.user.id).single();
       const accessError = accountAccessError(profile);
       if (accessError) {
         await supabase.auth.signOut();

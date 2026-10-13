@@ -1,27 +1,28 @@
-import React, { useEffect } from 'react';
+import React, { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from '@/lib/AuthContext';
 import AccessGate, { AdminGate } from '@/components/AccessGate';
 import ScrollToTop from '@/components/ScrollToTop';
 import PageNotFound from '@/lib/PageNotFound';
-import Home from '@/pages/Home';
-import Editor from '@/pages/Editor';
-import Merge from '@/pages/Merge';
-import Split from '@/pages/Split';
-import Compress from '@/pages/Compress';
-import Watermark from '@/pages/Watermark';
-import PageNumbers from '@/pages/PageNumbers';
-import Rotate from '@/pages/Rotate';
-import ImagesToPdf from '@/pages/ImagesToPdf';
-import PageSelection from '@/pages/PageSelection';
-import Reorder from '@/pages/Reorder';
-import Protect from '@/pages/Protect';
-import AdvancedTool from '@/pages/AdvancedTool';
 import Login from '@/pages/Login';
-import Admin from '@/pages/Admin';
-import Profile from '@/pages/Profile';
 import SiteFooter from '@/components/common/SiteFooter';
 import GlobalQuickTools from '@/components/common/GlobalQuickTools';
+
+const Home = lazy(() => import('@/pages/Home'));
+const Editor = lazy(() => import('@/pages/Editor'));
+const Merge = lazy(() => import('@/pages/Merge'));
+const Split = lazy(() => import('@/pages/Split'));
+const Compress = lazy(() => import('@/pages/Compress'));
+const Watermark = lazy(() => import('@/pages/Watermark'));
+const PageNumbers = lazy(() => import('@/pages/PageNumbers'));
+const Rotate = lazy(() => import('@/pages/Rotate'));
+const ImagesToPdf = lazy(() => import('@/pages/ImagesToPdf'));
+const PageSelection = lazy(() => import('@/pages/PageSelection'));
+const Reorder = lazy(() => import('@/pages/Reorder'));
+const Protect = lazy(() => import('@/pages/Protect'));
+const AdvancedTool = lazy(() => import('@/pages/AdvancedTool'));
+const Admin = lazy(() => import('@/pages/Admin'));
+const Profile = lazy(() => import('@/pages/Profile'));
 
 const pageTitles = {
   '/': 'Private PDF Tools', '/login': 'Log In',
@@ -47,11 +48,11 @@ function BrowserTitle() {
 
 export default function App() {
   return (
-    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <BrowserRouter>
       <AuthProvider>
         <BrowserTitle />
         <ScrollToTop />
-        <Routes>
+        <Suspense fallback={<div className="grid min-h-screen place-items-center text-muted-foreground">Loading…</div>}><Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Navigate to="/login" replace />} />
           <Route path="/forgot-password" element={<Navigate to="/login" replace />} />
@@ -70,7 +71,7 @@ export default function App() {
             <Route path="/admin" element={<Admin />} />
           </Route>
           <Route path="*" element={<PageNotFound />} />
-        </Routes>
+        </Routes></Suspense>
         <GlobalQuickTools />
         <SiteFooter />
       </AuthProvider>

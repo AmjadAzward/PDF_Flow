@@ -3,6 +3,8 @@ import { isSupabaseConfigured, supabase } from '@/api/supabaseClient';
 import { verifyDeviceAccess } from '@/lib/deviceAccess';
 
 const AuthContext = createContext(null);
+const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
+const LAST_ACTIVITY_KEY = 'pdfflow_last_activity';
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
@@ -43,6 +45,34 @@ export function AuthProvider({ children }) {
   }, [checkUserAuth, loadProfile]);
 
   const logout = useCallback(async () => { await supabase?.auth.signOut(); setSession(null); setProfile(null); setDeviceAccessError(null); }, []);
+  useEffect(() => {
+    if (!session) { window.sessionStorage.removeItem(LAST_ACTIVITY_KEY); return undefined; }
+    if (!window.sessionStorage.getItem(LAST_ACTIVITY_KEY)) window.sessionStorage.setItem(LAST_ACTIVITY_KEY, String(Date.now()));
+    let expiring = false;
+    const expire = async () => {
+      if (expiring) return;
+      expiring = true;
+      await logout();
+      window.location.href = '/login?reason=idle';
+    };
+    const check = () => {
+      const lastActivity = Number(window.sessionStorage.getItem(LAST_ACTIVITY_KEY) || Date.now());
+      if (Date.now() - lastActivity >= IDLE_TIMEOUT_MS) expire();
+    };
+    const recordActivity = () => {
+      const lastActivity = Number(window.sessionStorage.getItem(LAST_ACTIVITY_KEY) || Date.now());
+      if (Date.now() - lastActivity >= IDLE_TIMEOUT_MS) expire();
+      else window.sessionStorage.setItem(LAST_ACTIVITY_KEY, String(Date.now()));
+    };
+    const events = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
+    events.forEach((event) => window.addEventListener(event, recordActivity, { passive: true }));
+    const interval = window.setInterval(check, 30_000);
+    check();
+    return () => {
+      events.forEach((event) => window.removeEventListener(event, recordActivity));
+      window.clearInterval(interval);
+    };
+  }, [logout, session]);
   const user = useMemo(() => session?.user ? { ...session.user, ...profile } : null, [session, profile]);
 
   return <AuthContext.Provider value={{
