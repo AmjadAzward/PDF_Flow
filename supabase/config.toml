@@ -10,9 +10,9 @@ verify_jwt = false
 verify_jwt = false
 
 [auth]
-additional_redirect_urls = ["https://pdf-flow-flax.vercel.app"]
+additional_redirect_urls = ["https://pdf-flow-app.vercel.app", "https://pdf-flow-flax.vercel.app"]
 enable_signup = false
-site_url = "https://pdf-flow-flax.vercel.app"
+site_url = "https://pdf-flow-app.vercel.app"
 
 [auth.email]
 enable_confirmations = true
