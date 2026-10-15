@@ -14,10 +14,12 @@ async function stampOverlay(out, pdfPage, page, base) {
 }
 
 // Builds a brand-new PDF from the editor state: page order, rotations and overlays.
-export async function buildPdf(sources, pages) {
+export async function buildPdf(sources, pages, { signal, onProgress } = {}) {
   const out = await PDFDocument.create();
   const loaded = {};
-  for (const page of pages) {
+  for (let pageNumber = 0; pageNumber < pages.length; pageNumber += 1) {
+    if (signal?.aborted) throw new DOMException('Operation cancelled', 'AbortError');
+    const page = pages[pageNumber];
     let pdfPage;
     if (page.srcId) {
       if (!loaded[page.srcId]) {
@@ -32,6 +34,10 @@ export async function buildPdf(sources, pages) {
     const base = norm(pdfPage.getRotation().angle);
     if (page.elements?.length) await stampOverlay(out, pdfPage, page, base);
     pdfPage.setRotation(degrees(norm(base + (page.rotation || 0))));
+    onProgress?.(Math.round(((pageNumber + 1) / pages.length) * 95));
   }
-  return out.save();
+  const result = await out.save();
+  if (signal?.aborted) throw new DOMException('Operation cancelled', 'AbortError');
+  onProgress?.(100);
+  return result;
 }

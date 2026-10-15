@@ -25,10 +25,11 @@ async function repack(bytes) {
   return new Uint8Array(await out.save({ useObjectStreams: true }));
 }
 
-async function rasterize(bytes, { dpi, quality }, onProgress) {
+async function rasterize(bytes, { dpi, quality }, onProgress, signal) {
   const src = await pdfjsLib.getDocument({ data: bytes.slice(0) }).promise;
   const out = await PDFDocument.create();
   for (let i = 0; i < src.numPages; i++) {
+    if (signal?.aborted) { await src.destroy(); throw new DOMException('Operation cancelled', 'AbortError'); }
     const page = await src.getPage(i + 1);
     const viewport = page.getViewport({ scale: dpi / 72 });
     const canvas = document.createElement('canvas');
@@ -40,13 +41,14 @@ async function rasterize(bytes, { dpi, quality }, onProgress) {
     const p = out.addPage([viewport.width, viewport.height]);
     p.drawImage(img, { x: 0, y: 0, width: viewport.width, height: viewport.height });
     page.cleanup();
-    onProgress?.((i + 1) / src.numPages);
+    onProgress?.(Math.round(((i + 1) / src.numPages) * 100));
   }
   await src.destroy();
   return new Uint8Array(await out.save({ useObjectStreams: true }));
 }
 
-export async function compressPdf(bytes, level, onProgress) {
+export async function compressPdf(bytes, level, onProgress, signal) {
+  if (signal?.aborted) throw new DOMException('Operation cancelled', 'AbortError');
   const original = bytes.byteLength;
   const light = await repack(bytes);
 
@@ -54,7 +56,7 @@ export async function compressPdf(bytes, level, onProgress) {
     return finalize(light, original, 'light');
   }
 
-  const raster = await rasterize(bytes, LEVELS[level], onProgress);
+  const raster = await rasterize(bytes, LEVELS[level], onProgress, signal);
 
   // Never hand back a file larger than the lossless repack.
   if (raster.byteLength < light.byteLength) {

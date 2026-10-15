@@ -9,3 +9,5 @@ supabase/.temp/
 !.env.example
 
 .vercel
+playwright-report/
+test-results/

@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button';
 
 const COPY = {
   missing: {
-    title: 'This document is no longer open',
-    body: 'For your privacy, files only live in this browser tab. Upload the PDF again to keep editing.',
+    title: 'Draft not found',
+    body: 'Local drafts are kept in this browser for seven days. Upload the PDF again to start a new draft.',
   },
   error: { title: 'Unable to open PDF', body: 'This PDF appears to be corrupted or uses an unsupported format.' },
 };

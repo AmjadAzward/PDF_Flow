@@ -21,6 +21,7 @@ import PreviewDialog from './PreviewDialog';
 import { createWatermark, createPageNumber } from '@/lib/pdf/elements';
 import EditorStatus from './EditorStatus';
 import ProcessingModal from '@/components/common/ProcessingModal';
+import LargeFileDialog from '@/components/common/LargeFileDialog';
 
 export default function EditorWorkspace({ docId }) {
   const editor = usePDFEditor(docId);
@@ -75,6 +76,7 @@ export default function EditorWorkspace({ docId }) {
     <div className="flex h-[100dvh] flex-col bg-background">
       <TopBar
         name={editor.name}
+        draftStatus={editor.draftStatus}
         history={editor.history}
         zoom={zoom}
         onUploadNew={() => uploadRef.current?.click()}
@@ -144,7 +146,8 @@ export default function EditorWorkspace({ docId }) {
         onSave={(s) => { actions.applyToAllPages((p, i) => createPageNumber(p, s.start + i, s)); setPnOpen(false); }}
       />
       <PreviewDialog url={previewUrl} onClose={() => setPreviewUrl(null)} onDownload={download} />
-      <ProcessingModal message={exporter.message || busy || (uploader.busy ? 'Opening PDF…' : null)} progress={uploader.progress} />
+      <ProcessingModal message={exporter.message || busy || (uploader.busy ? 'Opening PDF…' : null)} progress={exporter.progress ?? uploader.progress} onCancel={exporter.message ? exporter.cancel : uploader.busy ? uploader.cancel : undefined} />
+      <LargeFileDialog file={uploader.warning} onCancel={uploader.dismissLargeFile} onContinue={uploader.continueLargeFile} />
 
       <input ref={uploadRef} type="file" accept=".pdf,application/pdf" className="hidden"
         onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) uploader.upload(f); }} />

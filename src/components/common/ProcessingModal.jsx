@@ -2,8 +2,9 @@ import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Loader2 } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
+import { Button } from '@/components/ui/button';
 
-export default function ProcessingModal({ message, progress }) {
+export default function ProcessingModal({ message, progress, onCancel }) {
   return (
     <AnimatePresence>
       {message && (
@@ -31,6 +32,7 @@ export default function ProcessingModal({ message, progress }) {
                 <p className="mt-2 text-xs tabular-nums text-muted-foreground">{progress}%</p>
               </>
             )}
+            {onCancel && <Button type="button" variant="outline" className="mt-5 w-full" onClick={onCancel}>Cancel processing</Button>}
           </motion.div>
         </motion.div>
       )}

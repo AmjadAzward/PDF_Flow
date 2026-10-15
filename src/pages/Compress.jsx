@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { FileText, Minimize2, Download, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
@@ -23,6 +23,7 @@ export default function Compress() {
   const [result, setResult] = useState(null);
   const [message, setMessage] = useState(null);
   const [progress, setProgress] = useState(null);
+  const controllerRef = useRef(null);
 
   const load = async ([f]) => {
     setMessage('Opening PDF…');
@@ -37,14 +38,17 @@ export default function Compress() {
   };
 
   const compress = async () => {
+    const controller = new AbortController();
+    controllerRef.current = controller;
     setMessage('Compressing PDF…');
     setProgress(0);
     try {
-      const res = await compressPdf(file.bytes, level, (p) => setProgress(p));
+      const res = await compressPdf(file.bytes, level, setProgress, controller.signal);
       setResult(res);
-    } catch {
-      toast({ variant: 'destructive', title: 'Failed to compress PDF.', description: 'Please try again.' });
+    } catch (error) {
+      if (error?.name !== 'AbortError') toast({ variant: 'destructive', title: 'Failed to compress PDF.', description: 'Please try again.' });
     } finally {
+      controllerRef.current = null;
       setMessage(null);
       setProgress(null);
     }
@@ -131,7 +135,7 @@ export default function Compress() {
           </div>
         )}
       </main>
-      <ProcessingModal message={message} progress={progress} />
+      <ProcessingModal message={message} progress={progress} onCancel={message === 'Compressing PDF…' ? () => controllerRef.current?.abort() : undefined} />
     </div>
   );
 }

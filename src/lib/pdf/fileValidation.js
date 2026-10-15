@@ -13,12 +13,16 @@ export function validatePdfFile(file) {
 }
 
 // Reads a file locally with progress, then checks the PDF signature.
-export function readPdfFile(file, onProgress) {
+export function readPdfFile(file, onProgress, signal) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
+    const abort = () => reader.abort();
+    signal?.addEventListener('abort', abort, { once: true });
     reader.onprogress = (e) => e.lengthComputable && onProgress?.(Math.round((e.loaded / e.total) * 100));
     reader.onerror = () => reject(new PdfFileError('Unable to open PDF.'));
+    reader.onabort = () => reject(new DOMException('Operation cancelled', 'AbortError'));
     reader.onload = () => {
+      signal?.removeEventListener('abort', abort);
       const bytes = new Uint8Array(reader.result);
       // The PDF spec requires the %PDF- signature within the first 1024 bytes,
       // but real-world files sometimes carry leading data (MIME wrappers, BOMs,

@@ -5,9 +5,10 @@ import { uid } from './utils';
 // Validates, reads and counts pages with PDF.js — the same engine that renders
 // the document in the editor — so any PDF that can be displayed can also be
 // opened. pdf-lib is only needed later, at export time.
-export async function openPdfFile(file, onProgress) {
+export async function openPdfFile(file, onProgress, signal) {
   validatePdfFile(file);
-  const bytes = await readPdfFile(file, onProgress);
+  const bytes = await readPdfFile(file, onProgress, signal);
+  if (signal?.aborted) throw new DOMException('Operation cancelled', 'AbortError');
   let pdf;
   let pageCount;
   try {
@@ -24,6 +25,7 @@ export async function openPdfFile(file, onProgress) {
     pdf?.destroy?.();
   }
   if (!pageCount) throw new PdfFileError('This PDF has no pages.');
+  if (signal?.aborted) throw new DOMException('Operation cancelled', 'AbortError');
   return { id: uid(), name: file.name, size: file.size, bytes, pageCount };
 }
 

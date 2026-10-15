@@ -4,6 +4,7 @@ import useDocumentLoader from './useDocumentLoader';
 import * as P from '@/lib/pdf/pageOps';
 import * as E from '@/lib/pdf/elementOps';
 import { createImage, cloneElement, DEFAULT_TOOL_SETTINGS } from '@/lib/pdf/elements';
+import { saveDocumentDraft } from '@/lib/pdf/documentStore';
 
 export default function usePDFEditor(docId) {
   const loader = useDocumentLoader(docId);
@@ -14,6 +15,7 @@ export default function usePDFEditor(docId) {
   const [editingId, setEditingId] = useState(null);
   const [tool, setToolState] = useState('select');
   const [toolSettings, setToolSettings] = useState(DEFAULT_TOOL_SETTINGS);
+  const [draftStatus, setDraftStatus] = useState('saved');
   const { initialPages } = loader;
   const { reset } = history;
 
@@ -22,6 +24,17 @@ export default function usePDFEditor(docId) {
     reset(initialPages);
     setSelectedPageId(initialPages[0]?.id ?? null);
   }, [initialPages, reset]);
+
+  useEffect(() => {
+    if (loader.status !== 'ready' || !pages.length) return undefined;
+    setDraftStatus('saving');
+    const timer = window.setTimeout(() => {
+      saveDocumentDraft(docId, pages, loader.sources)
+        .then(() => setDraftStatus('saved'))
+        .catch(() => setDraftStatus('error'));
+    }, 700);
+    return () => window.clearTimeout(timer);
+  }, [docId, loader.status, loader.sources, pages]);
 
   const currentIndex = Math.max(0, pages.findIndex((p) => p.id === selectedPageId));
   const currentPage = pages[currentIndex] || null;
@@ -116,6 +129,8 @@ export default function usePDFEditor(docId) {
     tool,
     setTool,
     toolSettings,
+    draftStatus,
+    recovered: loader.recovered,
     setToolSettings,
     history: { undo: history.undo, redo: history.redo, canUndo: history.canUndo, canRedo: history.canRedo },
     actions,

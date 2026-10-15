@@ -12,7 +12,7 @@
     --card-foreground: 24 10% 10%;
     --popover: 0 0% 100%;
     --popover-foreground: 24 10% 10%;
-    --primary: 11 78% 52%;
+    --primary: 11 78% 46%;
     --primary-foreground: 0 0% 100%;
     --secondary: 38 16% 93%;
     --secondary-foreground: 24 10% 12%;
@@ -54,7 +54,7 @@
     --card-foreground: 36 14% 94%;
     --popover: 24 7% 11%;
     --popover-foreground: 36 14% 94%;
-    --primary: 12 82% 58%;
+    --primary: 11 78% 46%;
     --primary-foreground: 0 0% 100%;
     --secondary: 24 6% 15%;
     --secondary-foreground: 36 14% 94%;
@@ -92,6 +92,20 @@
 
   body {
     @apply bg-background text-foreground font-body antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 

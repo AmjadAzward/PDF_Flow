@@ -10,22 +10,21 @@ export default function useDocumentLoader(docId) {
   });
 
   useEffect(() => {
-    const doc = getDocument(docId);
-    if (!doc) {
-      setState((s) => ({ ...s, status: 'missing' }));
-      return undefined;
-    }
     let cancelled = false;
     let docs = {};
-    loadSources(doc.sources)
-      .then(({ pdfDocs, pages }) => {
+    getDocument(docId).then((doc) => {
+      if (!doc) throw new Error('DRAFT_NOT_FOUND');
+      return loadSources(doc.sources).then((loaded) => ({ doc, ...loaded }));
+    })
+      .then(({ doc, pdfDocs, pages }) => {
         docs = pdfDocs;
         if (!cancelled) {
-          setState({ status: 'ready', message: '', name: doc.name, sources: doc.sources, pdfDocs, initialPages: pages });
+          setState({ status: 'ready', message: '', name: doc.name, sources: doc.sources, pdfDocs, initialPages: doc.pages || pages, recovered: Boolean(doc.pages) });
         }
       })
       .catch((err) => {
         if (cancelled) return;
+        if (err.message === 'DRAFT_NOT_FOUND') { setState((s) => ({ ...s, status: 'missing' })); return; }
         console.error('[document] failed to load sources:', err);
         setState((s) => ({
           ...s,

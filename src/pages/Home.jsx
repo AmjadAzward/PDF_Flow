@@ -8,12 +8,14 @@ import PDFUploader from '@/components/home/PDFUploader';
 import QuickTools from '@/components/home/QuickTools';
 import usePDFUpload from '@/hooks/usePDFUpload';
 import { useAuth } from '@/lib/AuthContext';
+import LargeFileDialog from '@/components/common/LargeFileDialog';
 
 export default function Home() {
   const location = useLocation();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
-  const { upload, progress } = usePDFUpload();
+  const uploader = usePDFUpload();
+  const { upload, progress } = uploader;
   const pickerRef = useRef(null);
   const queryRef = useRef('');
 
@@ -55,7 +57,8 @@ export default function Home() {
           if (f) upload(f, { query: queryRef.current });
         }}
       />
-      <ProcessingModal message={progress !== null ? 'Opening PDF…' : null} progress={progress} />
+      <ProcessingModal message={progress !== null ? 'Opening PDF…' : null} progress={progress} onCancel={uploader.cancel} />
+      <LargeFileDialog file={uploader.warning} onCancel={uploader.dismissLargeFile} onContinue={uploader.continueLargeFile} />
     </div>
   );
 }

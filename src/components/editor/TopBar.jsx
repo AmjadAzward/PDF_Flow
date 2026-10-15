@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 
 const Divider = ({ className }) => <div className={cn('mx-1 h-5 w-px bg-border', className)} />;
 
-export default function TopBar({ name, history, zoom, onUploadNew, onPreview, onDownload, onOpenPages, onOpenProps }) {
+export default function TopBar({ name, draftStatus, history, zoom, onUploadNew, onPreview, onDownload, onOpenPages, onOpenProps }) {
   return (
     <header className="flex h-14 shrink-0 items-center gap-1.5 border-b bg-card px-2 sm:px-3">
       <IconButton label="Pages" icon={PanelLeft} onClick={onOpenPages} className="md:hidden" />
@@ -24,6 +24,9 @@ export default function TopBar({ name, history, zoom, onUploadNew, onPreview, on
         <span className="truncate text-sm font-medium" title={name}>{name}</span>
       </div>
       <div className="ml-auto flex shrink-0 items-center gap-0.5">
+        <span className="mr-1 hidden text-xs text-muted-foreground sm:inline" role="status" aria-live="polite">
+          {draftStatus === 'saving' ? 'Saving draft…' : draftStatus === 'error' ? 'Draft not saved' : 'Draft saved'}
+        </span>
         <IconButton label="Upload new PDF" icon={Upload} onClick={onUploadNew} className="hidden sm:inline-flex" />
         <Divider className="hidden sm:block" />
         <IconButton label="Undo" shortcut="Ctrl Z" icon={Undo2} onClick={history.undo} disabled={!history.canUndo} />
