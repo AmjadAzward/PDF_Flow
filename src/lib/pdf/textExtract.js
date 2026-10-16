@@ -229,7 +229,11 @@ export async function extractPageTextLines(pdfDoc, srcId, index) {
       // A large gap is a column boundary, not a long word-space; keep each
       // cell as its own editable element so DESCRIPTION, QTY and TOTAL do not
       // collapse into one sentence when selected.
-      const columnBreak = prev && gap > it.fontSize * 1.5;
+      // Form labels and their values can be separated by less than a full
+      // character width (for example "Issued Date   2026/09/25"). A 0.6em
+      // threshold is safely above ordinary word spacing but keeps those
+      // adjacent fields from merging into one editable sentence.
+      const columnBreak = prev && gap > it.fontSize * 0.6;
       if (!columnBreak && last && last.fontName === it.fontName && last.sourceFontFamily === it.sourceFontFamily && last.weight === it.weight && last.italic === it.italic) {
         last.str += (spaced ? ' ' : '') + it.str;
         last.end = it.x + it.w;
