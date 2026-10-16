@@ -223,15 +223,21 @@ export async function extractPageTextLines(pdfDoc, srcId, index) {
     l.items.forEach((it, i) => {
       const prev = l.items[i - 1];
       const last = runs[runs.length - 1];
-      const spaced = prev && it.x - (prev.x + prev.w) > it.fontSize * 0.25;
-      if (last && last.fontName === it.fontName && last.sourceFontFamily === it.sourceFontFamily && last.weight === it.weight && last.italic === it.italic) {
+      const gap = prev ? it.x - (prev.x + prev.w) : 0;
+      const spaced = prev && gap > it.fontSize * 0.25;
+      // Text cells in a table often share the exact same baseline and font.
+      // A large gap is a column boundary, not a long word-space; keep each
+      // cell as its own editable element so DESCRIPTION, QTY and TOTAL do not
+      // collapse into one sentence when selected.
+      const columnBreak = prev && gap > it.fontSize * 1.5;
+      if (!columnBreak && last && last.fontName === it.fontName && last.sourceFontFamily === it.sourceFontFamily && last.weight === it.weight && last.italic === it.italic) {
         last.str += (spaced ? ' ' : '') + it.str;
         last.end = it.x + it.w;
         return;
       }
       if (last) {
-        if (spaced) last.str += ' ';
-        last.end = it.x;
+        if (spaced && !columnBreak) last.str += ' ';
+        last.end = columnBreak ? prev.x + prev.w : it.x;
       }
       runs.push({
         str: it.str, x: it.x, y: it.y, end: it.x + it.w, fontSize: it.fontSize,
@@ -294,16 +300,20 @@ export function findTextLineAt(lines, point, tolerance = 3) {
 // Builds a white cover rectangle (to hide the original glyphs) plus a matching
 // editable text element on top, so existing content can be retyped.
 export function createTextReplacement(line, clickX = line.x) {
+  // Select only the style run/cell under the pointer. This is especially
+  // important for table rows, where several independent cells share a baseline.
+  const targetRun = line.runs.find((run) => clickX >= run.x && clickX <= run.x + run.w)
+    || [...line.runs].sort((a, b) => Math.abs((a.x + a.w / 2) - clickX) - Math.abs((b.x + b.w / 2) - clickX))[0];
   const cover = {
     id: uid(),
     type: 'shape',
     shape: 'rect',
-    x: line.x - 1,
-    y: line.y - 1,
-    w: line.w + 2,
+    x: targetRun.x - 1,
+    y: targetRun.y - 1,
+    w: targetRun.w + 2,
     // Reach below the baseline far enough (~0.22em) to hide descenders (g, p, y),
     // otherwise a sliver of the original glyph stays visible under the new text.
-    h: line.h * 1.14 + 2,
+    h: targetRun.fontSize * 1.14 + 2,
     fill: '#ffffff',
     stroke: 'transparent',
     strokeWidth: 0,
@@ -312,7 +322,7 @@ export function createTextReplacement(line, clickX = line.x) {
   };
   // One text element per style run, using the real PostScript name (resolved
   // from the Font object) for the family and the recovered weight/italic.
-  const texts = line.runs.map((run) =>
+  const texts = [targetRun].map((run) =>
     withTextMetrics(fitToWidth({
       id: uid(),
       type: 'text',
@@ -333,7 +343,7 @@ export function createTextReplacement(line, clickX = line.x) {
     }, run.w))
   );
   // The run under the click is the one opened for editing.
-  const focus = [...texts].reverse().find((t) => t.x <= clickX) || texts[0];
+  const focus = texts[0];
   return { cover, texts, focus };
 }
 
