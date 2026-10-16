@@ -11,3 +11,8 @@ supabase/.temp/
 .vercel
 playwright-report/
 test-results/
+artifacts/
+scripts/record-demo.mjs
+scripts/capture-demo-scenes.mjs
+scripts/capture-editor-scenes.mjs
+scripts/render-demo-from-scenes.mjs
