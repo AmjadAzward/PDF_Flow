@@ -73,7 +73,7 @@ export const textCss = (el, scale) => ({
   // PDF text is already positioned from its extracted baseline. Extra CSS
   // leading shifts the visible glyphs slightly downward, so embedded source
   // text uses a tight line box; newly added multi-line text keeps 1.25.
-  lineHeight: el.sourceFontFamily ? 1.06 : LINE_HEIGHT,
+  lineHeight: el.sourceFontFamily ? 1.1 : LINE_HEIGHT,
   textAlign: el.align,
   whiteSpace: 'pre',
 });
