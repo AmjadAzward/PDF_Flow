@@ -25,13 +25,21 @@ export const FONT_OPTIONS = [
 export const fontStack = (family) =>
   (FONT_OPTIONS.find((f) => f.value === family) || FONT_OPTIONS[0]).stack;
 
+// PDF.js registers embedded PDF fonts in the browser under a generated family
+// name (for example "g_d0_f1"). Keep using that face for edits to existing
+// text instead of immediately substituting Arial/Helvetica. The normal editor
+// font remains as a fallback for missing glyphs in subset fonts.
+const activeFontStack = (el) => el.sourceFontFamily
+  ? `"${String(el.sourceFontFamily).replace(/["\\]/g, '')}", ${fontStack(el.fontFamily)}`
+  : fontStack(el.fontFamily);
+
 export const LINE_HEIGHT = 1.25;
 
 export function cssFont(el, scale = 1) {
   // Honour a granular font-weight (medium 500, semibold 600, …) when present —
   // a medium-weight original re-set at 400 looks too light, at 700 too dark.
   const weight = el.fontWeight ?? (el.bold ? 700 : 400);
-  return `${el.italic ? 'italic ' : ''}${weight} ${el.fontSize * scale}px ${fontStack(el.fontFamily)}`;
+  return `${el.italic ? 'italic ' : ''}${weight} ${el.fontSize * scale}px ${activeFontStack(el)}`;
 }
 
 // Maps a PDF.js font name (the item's fontName, or the CSS family exposed in
@@ -54,7 +62,7 @@ export function detectFontFromPdfName(fontName = '') {
 }
 
 export const textCss = (el, scale) => ({
-  fontFamily: fontStack(el.fontFamily),
+  fontFamily: activeFontStack(el),
   fontSize: el.fontSize * scale,
   fontWeight: el.fontWeight ?? (el.bold ? 700 : 400),
   fontStyle: el.italic ? 'italic' : 'normal',

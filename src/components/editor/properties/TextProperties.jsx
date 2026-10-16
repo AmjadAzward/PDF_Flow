@@ -37,7 +37,7 @@ export default function TextProperties({ values, onChange, onCommit }) {
         </div>
       )}
       <div className="grid grid-cols-[1fr_72px] gap-2">
-        <Select value={values.fontFamily} onValueChange={(v) => onChange({ fontFamily: v })}>
+        <Select value={values.fontFamily} onValueChange={(v) => onChange({ fontFamily: v, sourceFontFamily: null })}>
           <SelectTrigger aria-label="Font family" className="h-9"><SelectValue /></SelectTrigger>
           <SelectContent>
             {FONT_OPTIONS.map((f) => (

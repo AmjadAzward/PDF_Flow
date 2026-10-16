@@ -80,6 +80,9 @@ const DRAWERS = { text: drawText, image: drawImage, signature: drawImage, shape:
 
 // Rasterizes a page's overlay elements onto a transparent canvas.
 export async function renderElementsToCanvas(elements, w, h, scale) {
+  // Ensure PDF.js embedded @font-face registrations have finished loading
+  // before Canvas resolves font names for the exported overlay.
+  if (document.fonts?.ready) await document.fonts.ready;
   const canvas = document.createElement('canvas');
   canvas.width = Math.ceil(w * scale);
   canvas.height = Math.ceil(h * scale);

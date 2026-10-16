@@ -77,6 +77,9 @@ async function loadFontInfo(pdfDoc, page, fontId) {
     const weight = (font.bold || font.black) ? Math.max(700, nameWeight) : nameWeight;
     info = {
       name,
+      // loadedName is the actual @font-face family PDF.js installed in the
+      // document. It preserves the embedded face's real glyph shapes/metrics.
+      loadedName: font.loadedName || '',
       weight,
       bold: weight >= 600,
       italic: !!font.italic || fb.italic,
@@ -195,6 +198,7 @@ export async function extractPageTextLines(pdfDoc, srcId, index) {
       baselineY: vy,
       fontSize,
       fontName: realName,
+      sourceFontFamily: fi?.loadedName || '',
       weight: fi ? fi.weight : fallback.weight,
       bold: fi ? fi.bold : fallback.bold,
       italic: fi ? fi.italic : fallback.italic,
@@ -220,7 +224,7 @@ export async function extractPageTextLines(pdfDoc, srcId, index) {
       const prev = l.items[i - 1];
       const last = runs[runs.length - 1];
       const spaced = prev && it.x - (prev.x + prev.w) > it.fontSize * 0.25;
-      if (last && last.fontName === it.fontName && last.weight === it.weight && last.italic === it.italic) {
+      if (last && last.fontName === it.fontName && last.sourceFontFamily === it.sourceFontFamily && last.weight === it.weight && last.italic === it.italic) {
         last.str += (spaced ? ' ' : '') + it.str;
         last.end = it.x + it.w;
         return;
@@ -231,7 +235,7 @@ export async function extractPageTextLines(pdfDoc, srcId, index) {
       }
       runs.push({
         str: it.str, x: it.x, y: it.y, end: it.x + it.w, fontSize: it.fontSize,
-        fontName: it.fontName, weight: it.weight, italic: it.italic,
+        fontName: it.fontName, sourceFontFamily: it.sourceFontFamily, weight: it.weight, italic: it.italic,
       });
     });
     const x0 = Math.min(...l.items.map((i) => i.x));
@@ -316,6 +320,7 @@ export function createTextReplacement(line, clickX = line.x) {
       y: run.y,
       text: run.str,
       fontFamily: familyFromName(run.fontName),
+      sourceFontFamily: run.sourceFontFamily,
       fontSize: run.fontSize,
       color: '#000000',
       fontWeight: run.weight,
