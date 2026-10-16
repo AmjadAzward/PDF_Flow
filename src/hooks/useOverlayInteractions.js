@@ -169,6 +169,10 @@ export default function useOverlayInteractions({ innerRef, page, scale, editor }
       const p = toPoint(ev);
       const dx = p.x - p0.x;
       const dy = p.y - p0.y;
+      // A click naturally produces tiny pointer movements on real mice and
+      // touchpads. Do not treat that jitter as a drag, otherwise an element
+      // shifts by a pixel or two every time the user merely selects it.
+      if (mode === 'move' && Math.hypot(dx, dy) * scale < 4) return;
       let patch;
       if (mode === 'move') patch = { x: el.x + dx, y: el.y + dy };
       else if (mode === 'resize') patch = resizePatch(el, dx, dy, ev.shiftKey);
