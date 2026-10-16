@@ -199,6 +199,7 @@ export async function extractPageTextLines(pdfDoc, srcId, index) {
       fontSize,
       fontName: realName,
       sourceFontFamily: fi?.loadedName || '',
+      sourceAscent: Number.isFinite(style?.ascent) ? style.ascent : 0.92,
       weight: fi ? fi.weight : fallback.weight,
       bold: fi ? fi.bold : fallback.bold,
       italic: fi ? fi.italic : fallback.italic,
@@ -224,7 +225,7 @@ export async function extractPageTextLines(pdfDoc, srcId, index) {
       const prev = l.items[i - 1];
       const last = runs[runs.length - 1];
       const spaced = prev && it.x - (prev.x + prev.w) > it.fontSize * 0.25;
-      if (last && last.fontName === it.fontName && last.sourceFontFamily === it.sourceFontFamily && last.weight === it.weight && last.italic === it.italic) {
+      if (last && last.fontName === it.fontName && last.sourceFontFamily === it.sourceFontFamily && last.sourceAscent === it.sourceAscent && last.weight === it.weight && last.italic === it.italic) {
         last.str += (spaced ? ' ' : '') + it.str;
         last.end = it.x + it.w;
         return;
@@ -235,7 +236,7 @@ export async function extractPageTextLines(pdfDoc, srcId, index) {
       }
       runs.push({
         str: it.str, x: it.x, y: it.y, end: it.x + it.w, fontSize: it.fontSize,
-        fontName: it.fontName, sourceFontFamily: it.sourceFontFamily, weight: it.weight, italic: it.italic,
+        fontName: it.fontName, sourceFontFamily: it.sourceFontFamily, sourceAscent: it.sourceAscent, weight: it.weight, italic: it.italic,
       });
     });
     const x0 = Math.min(...l.items.map((i) => i.x));
@@ -317,10 +318,13 @@ export function createTextReplacement(line, clickX = line.x) {
       id: uid(),
       type: 'text',
       x: run.x,
-      y: run.y,
+      // raw extraction uses the legacy 0.92 ascent; correct the replacement's
+      // top edge to the embedded font's actual ascent while preserving baseline.
+      y: run.y + run.fontSize * (0.92 - (run.sourceAscent || 0.92)),
       text: run.str,
       fontFamily: familyFromName(run.fontName),
       sourceFontFamily: run.sourceFontFamily,
+      sourceAscent: run.sourceAscent,
       fontSize: run.fontSize,
       color: '#000000',
       fontWeight: run.weight,

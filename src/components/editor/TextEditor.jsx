@@ -5,22 +5,31 @@ export default function TextEditor({ el, scale, onChange, onDone }) {
   const ref = useRef(null);
 
   useEffect(() => {
-    ref.current?.focus();
-    ref.current?.select();
+    const node = ref.current;
+    if (!node) return;
+    node.focus();
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    selection?.removeAllRanges();
+    selection?.addRange(range);
   }, []);
 
   return (
-    <textarea
+    <div
       ref={ref}
+      role="textbox"
       aria-label="Edit text"
-      value={el.text}
+      aria-multiline="true"
+      contentEditable
+      suppressContentEditableWarning
       spellCheck={false}
-      onChange={(e) => onChange(e.target.value)}
+      onInput={(e) => onChange(e.currentTarget.innerText.replace(/\r/g, ''))}
       onBlur={onDone}
       onPointerDown={(e) => e.stopPropagation()}
-      onKeyDown={(e) => e.key === 'Escape' && ref.current.blur()}
-      className="absolute left-0 top-0 resize-none overflow-hidden border-0 bg-transparent p-0 outline-none ring-1 ring-primary/40"
-      style={{ ...textCss(el, scale), width: el.w * scale + el.fontSize * scale, height: el.h * scale, opacity: el.opacity }}
-    />
+      onKeyDown={(e) => { if (e.key === 'Escape') ref.current?.blur(); }}
+      className="absolute left-0 top-0 overflow-hidden border-0 bg-transparent p-0 outline-none ring-1 ring-primary/40"
+      style={{ ...textCss(el, scale), width: el.w * scale + el.fontSize * scale, minHeight: el.h * scale, opacity: el.opacity }}
+    >{el.text}</div>
   );
 }
