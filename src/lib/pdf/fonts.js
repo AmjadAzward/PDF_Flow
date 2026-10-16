@@ -70,10 +70,7 @@ export const textCss = (el, scale) => ({
   wordSpacing: (el.wordSpacing || 0) * scale,
   textDecoration: el.underline ? 'underline' : 'none',
   color: el.color,
-  // Existing PDF text uses the embedded face's own ascent/descent. Avoid the
-  // extra leading used for newly added multi-line text, which otherwise makes
-  // a replacement jump vertically when edit mode opens.
-  lineHeight: el.sourceFontFamily ? 1 : LINE_HEIGHT,
+  lineHeight: LINE_HEIGHT,
   textAlign: el.align,
   whiteSpace: 'pre',
 });

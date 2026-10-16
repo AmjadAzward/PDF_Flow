@@ -14,7 +14,7 @@ function drawText(ctx, el) {
   // text, leaving a visible gap above the line.
   ctx.textBaseline = 'alphabetic';
   const lh = el.fontSize * LINE_HEIGHT;
-  const baseline = el.fontSize * (el.sourceAscent || 0.92);
+  const baseline = el.fontSize * 0.92;
   el.text.split('\n').forEach((line, i) => {
     const lw = ctx.measureText(line).width;
     const x = el.align === 'center' ? (el.w - lw) / 2 : el.align === 'right' ? el.w - lw : 0;
