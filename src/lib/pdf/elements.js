@@ -106,7 +106,7 @@ export function createPageNumber(page, num, s) {
   const horiz = s.position.endsWith('left') ? 'left' : s.position.endsWith('right') ? 'right' : 'center';
   const x = horiz === 'center' ? (page.w - el.w) / 2 : horiz === 'right' ? page.w - el.w - 36 : 36;
   const y = s.position.startsWith('top') ? 28 : page.h - el.h - 28;
-  return { ...el, x, y };
+  return { ...el, x, y, isPageNumber: true, pageNumberPosition: s.position };
 }
 
 export const cloneElement = (el, offset = 12) => ({ ...el, id: uid(), x: el.x + offset, y: el.y + offset });

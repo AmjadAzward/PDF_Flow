@@ -5,6 +5,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import ColorField from './properties/ColorField';
 
@@ -22,8 +23,14 @@ export default function PageNumbersTool({ open, onOpenChange, onSave }) {
   const [start, setStart] = useState(1);
   const [fontSize, setFontSize] = useState(11);
   const [color, setColor] = useState('#111827');
+  const [skipFirst, setSkipFirst] = useState(false);
+  const [saving, setSaving] = useState(false);
 
-  const apply = () => onSave({ position, start: Math.max(0, Math.floor(start) || 0), fontSize, color });
+  const apply = async () => {
+    setSaving(true);
+    try { await onSave({ position, start: Math.max(0, Math.floor(start) || 0), fontSize, color, skipFirst }); }
+    finally { setSaving(false); }
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -62,9 +69,14 @@ export default function PageNumbersTool({ open, onOpenChange, onSave }) {
             </div>
           </div>
           <ColorField label="Color" value={color} onChange={(c) => setColor(c)} />
+          <label className="flex cursor-pointer items-start gap-3 rounded-xl border p-3">
+            <Checkbox checked={skipFirst} onCheckedChange={(checked) => setSkipFirst(checked === true)} className="mt-0.5" />
+            <span><span className="block text-sm font-medium">Skip first page</span><span className="block text-xs text-muted-foreground">Begin numbering on document page 2.</span></span>
+          </label>
+          <p className="text-xs text-muted-foreground">Pages that already have a number in the selected position will be skipped automatically.</p>
         </div>
         <DialogFooter>
-          <Button onClick={apply}>Add to all pages</Button>
+          <Button onClick={apply} disabled={saving}>{saving ? 'Checking pages…' : skipFirst ? 'Add from page 2' : 'Add page numbers'}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

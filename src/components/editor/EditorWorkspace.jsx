@@ -19,6 +19,7 @@ import WatermarkTool from './WatermarkTool';
 import PageNumbersTool from './PageNumbersTool';
 import PreviewDialog from './PreviewDialog';
 import { createWatermark, createPageNumber } from '@/lib/pdf/elements';
+import { hasExistingPageNumber } from '@/lib/pdf/pageNumberDetection';
 import EditorStatus from './EditorStatus';
 import ProcessingModal from '@/components/common/ProcessingModal';
 import LargeFileDialog from '@/components/common/LargeFileDialog';
@@ -143,7 +144,20 @@ export default function EditorWorkspace({ docId }) {
       <PageNumbersTool
         open={pnOpen}
         onOpenChange={setPnOpen}
-        onSave={(s) => { actions.applyToAllPages((p, i) => createPageNumber(p, s.start + i, s)); setPnOpen(false); }}
+        onSave={async (s) => {
+          const existing = new Set();
+          await Promise.all(pages.map(async (page, index) => {
+            if (s.skipFirst && index === 0) return;
+            if (await hasExistingPageNumber(editor.pdfDocs[page.srcId], page, s.position)) existing.add(page.id);
+          }));
+          actions.applyToAllPages((page, index) => {
+            if ((s.skipFirst && index === 0) || existing.has(page.id)) return null;
+            const numberIndex = index - (s.skipFirst ? 1 : 0);
+            return createPageNumber(page, s.start + numberIndex, s);
+          });
+          setPnOpen(false);
+          if (existing.size) toast({ title: 'Existing page numbers kept', description: `${existing.size} ${existing.size === 1 ? 'page was' : 'pages were'} skipped to prevent duplicate numbers.` });
+        }}
       />
       <PreviewDialog url={previewUrl} onClose={() => setPreviewUrl(null)} onDownload={download} />
       <ProcessingModal message={exporter.message || busy || (uploader.busy ? 'Opening PDF…' : null)} progress={exporter.progress ?? uploader.progress} onCancel={exporter.message ? exporter.cancel : uploader.busy ? uploader.cancel : undefined} />
