@@ -46,6 +46,11 @@ test('an edited PDF draft survives a browser refresh', async ({ page }) => {
   await page.reload();
   await expect(page.getByText('recovery-test.pdf')).toBeVisible();
   await expect(page.getByText('Draft saved')).toBeVisible();
+  await page.goto('/drafts');
+  await expect(page.getByRole('heading', { name: 'Recent drafts' })).toBeVisible();
+  await expect(page.getByText('recovery-test.pdf')).toBeVisible();
+  await page.getByRole('button', { name: 'Reopen' }).click();
+  await expect(page).toHaveURL(/\/editor\//);
 });
 
 test('expired account is refused with the expiry reason', async ({ page }) => {

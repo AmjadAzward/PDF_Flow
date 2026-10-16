@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import ThemeToggle from '@/components/common/ThemeToggle';
 import { Link, useNavigate } from 'react-router-dom';
-import { LogIn, LogOut, UserRound, Users } from 'lucide-react';
+import { Files, LogIn, LogOut, UserRound, Users } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
 import {
   AlertDialog,
@@ -43,6 +43,7 @@ export default function SiteHeader() {
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => navigate('/profile')} className="rounded-lg"><UserRound /> Profile</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => navigate('/drafts')} className="rounded-lg"><Files /> Recent drafts</DropdownMenuItem>
               {isAdmin && <DropdownMenuItem onSelect={() => navigate('/admin')} className="rounded-lg"><Users /> Users</DropdownMenuItem>}
               <DropdownMenuItem onSelect={() => setLogoutOpen(true)} className="rounded-lg text-destructive focus:text-destructive"><LogOut /> Log out</DropdownMenuItem>
             </DropdownMenuContent>

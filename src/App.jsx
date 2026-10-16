@@ -23,6 +23,7 @@ const Protect = lazy(() => import('@/pages/Protect'));
 const AdvancedTool = lazy(() => import('@/pages/AdvancedTool'));
 const Admin = lazy(() => import('@/pages/Admin'));
 const Profile = lazy(() => import('@/pages/Profile'));
+const Drafts = lazy(() => import('@/pages/Drafts'));
 
 const pageTitles = {
   '/': 'Private PDF Tools', '/login': 'Log In',
@@ -31,7 +32,7 @@ const pageTitles = {
   '/images-to-pdf': 'Images to PDF', '/scan-to-pdf': 'Scan to PDF',
   '/extract-pages': 'Extract Pages', '/delete-pages': 'Delete Pages',
   '/reorder-pages': 'Reorder Pages', '/protect': 'Protect PDF',
-  '/profile': 'My Profile', '/admin': 'User Management',
+  '/profile': 'My Profile', '/drafts': 'Recent Drafts', '/admin': 'User Management',
 };
 
 function BrowserTitle() {
@@ -66,6 +67,7 @@ export default function App() {
             <Route path="/extract-pages" element={<PageSelection mode="extract" />} /><Route path="/delete-pages" element={<PageSelection mode="delete" />} />
             <Route path="/reorder-pages" element={<Reorder />} /><Route path="/protect" element={<Protect />} /><Route path="/tools/:toolId" element={<AdvancedTool />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/drafts" element={<Drafts />} />
           </Route>
           <Route element={<AdminGate />}>
             <Route path="/admin" element={<Admin />} />
