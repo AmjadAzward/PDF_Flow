@@ -25,6 +25,20 @@ function resizePatch(o, dx, dy, free) {
   return { w, h: keepRatio ? (w * o.h) / o.w : Math.max(isLine ? 1 : 8, o.h + ly) };
 }
 
+function capturePageRegion(inner, rect, page) {
+  const source = inner?.querySelector('canvas');
+  if (!source || rect.w < 2 || rect.h < 2) return null;
+  const sx = Math.max(0, Math.round((rect.x / page.w) * source.width));
+  const sy = Math.max(0, Math.round((rect.y / page.h) * source.height));
+  const sw = Math.max(1, Math.min(source.width - sx, Math.round((rect.w / page.w) * source.width)));
+  const sh = Math.max(1, Math.min(source.height - sy, Math.round((rect.h / page.h) * source.height)));
+  const canvas = document.createElement('canvas');
+  canvas.width = sw;
+  canvas.height = sh;
+  canvas.getContext('2d').drawImage(source, sx, sy, sw, sh, 0, 0, sw, sh);
+  return canvas.toDataURL('image/png');
+}
+
 export default function useOverlayInteractions({ innerRef, page, scale, editor }) {
   const { tool, toolSettings, actions, setTool } = editor;
   const [draft, setDraft] = useState(null);
@@ -60,6 +74,41 @@ export default function useOverlayInteractions({ innerRef, page, scale, editor }
         actions.addElements([cover, ...texts], focus.id);
         actions.setEditing(focus.id);
         setTool('select');
+      });
+      return;
+    }
+    if (tool === 'editObject') {
+      let q = p;
+      setDraft({ type: 'editObject', a: p, b: p });
+      track((ev) => {
+        q = clamp(toPoint(ev));
+        setDraft({ type: 'editObject', a: p, b: q });
+      }, () => {
+        setDraft(null);
+        const rect = { x: Math.min(p.x, q.x), y: Math.min(p.y, q.y), w: Math.abs(q.x - p.x), h: Math.abs(q.y - p.y) };
+        if (rect.w < 6 || rect.h < 6) {
+          toast({ title: 'Drag around an object', description: 'Draw a box around the existing text or image you want to move or remove.' });
+          return;
+        }
+        const src = capturePageRegion(innerRef.current, rect, page);
+        if (!src) {
+          toast({ variant: 'destructive', title: 'Could not capture that object', description: 'Wait for the page to finish rendering and try again.' });
+          return;
+        }
+        const cover = {
+          id: `cover-${Date.now()}-${Math.random().toString(36).slice(2)}`, type: 'shape', shape: 'rect',
+          x: rect.x - 1, y: rect.y - 1, w: rect.w + 2, h: rect.h + 2,
+          fill: '#ffffff', stroke: 'transparent', strokeWidth: 0, opacity: 1, rotation: 0,
+          capturedObjectCover: true,
+        };
+        const lifted = {
+          id: `object-${Date.now()}-${Math.random().toString(36).slice(2)}`, type: 'image', src,
+          x: rect.x, y: rect.y, w: rect.w, h: rect.h, opacity: 1, rotation: 0,
+          capturedExistingObject: true,
+        };
+        actions.addElements([cover, lifted], lifted.id);
+        setTool('select');
+        toast({ title: 'Object is now editable', description: 'Move or resize it, or press Delete to remove it from the page.' });
       });
       return;
     }

@@ -4,12 +4,13 @@ import OverlayElement from '@/components/editor/OverlayElement';
 import ElementView from '@/components/editor/elements/ElementView';
 import { createDrawing, createHighlight, createShape, createRedaction } from '@/lib/pdf/elements';
 
-const CURSORS = { select: 'default', eraser: 'default', text: 'text', editText: 'text', draw: 'crosshair', highlight: 'crosshair', shape: 'crosshair', redact: 'crosshair' };
+const CURSORS = { select: 'default', eraser: 'default', text: 'text', editText: 'text', editObject: 'crosshair', draw: 'crosshair', highlight: 'crosshair', shape: 'crosshair', redact: 'crosshair' };
 
 function draftElement(draft, s) {
   if (!draft) return null;
   if (draft.type === 'draw') return draft.pts.length > 1 ? createDrawing(draft.pts, s.draw) : null;
   if (Math.hypot(draft.b.x - draft.a.x, draft.b.y - draft.a.y) < 4) return null;
+  if (draft.type === 'editObject') return createShape(draft.a, draft.b, { shape: 'rect', fill: 'transparent', stroke: '#e94725', strokeWidth: 2, opacity: 1 });
   if (draft.type === 'highlight') return createHighlight(draft.a, draft.b, s.highlight);
   if (draft.type === 'redact') return createRedaction(draft.a, draft.b, s.redact);
   return createShape(draft.a, draft.b, s.shape);
@@ -37,7 +38,7 @@ export default function OverlayLayer({ page, scale, innerRef, editor }) {
           el={el}
           scale={scale}
           editor={editor}
-          interactive={interactive}
+          interactive={interactive && !el.capturedObjectCover}
           eraser={tool === 'eraser'}
           onPointerDown={onElementPointerDown}
         />

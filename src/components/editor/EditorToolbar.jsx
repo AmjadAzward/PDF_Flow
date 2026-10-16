@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import {
-  MousePointer2, Type, ImagePlus, PenLine, Pencil, Eraser, Highlighter, Shapes, EyeOff, Stamp, Hash, FilePen,
+  MousePointer2, Type, ImagePlus, PenLine, Pencil, Eraser, Highlighter, Shapes, EyeOff, Stamp, Hash, FilePen, ScanSearch,
 } from 'lucide-react';
 import IconButton from '@/components/common/IconButton';
 import ImageTool from '@/components/editor/ImageTool';
@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 const TOOLS = [
   { id: 'select', label: 'Select', icon: MousePointer2, shortcut: 'V' },
   { id: 'editText', label: 'Edit existing text', icon: FilePen },
+  { id: 'editObject', label: 'Move or remove existing object', icon: ScanSearch },
   { id: 'text', label: 'Text', icon: Type, shortcut: 'T' },
   { id: 'image', label: 'Image', icon: ImagePlus },
   { id: 'signature', label: 'Signature', icon: PenLine },
