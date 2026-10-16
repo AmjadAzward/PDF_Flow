@@ -17,6 +17,7 @@ const Watermark = lazy(() => import('@/pages/Watermark'));
 const PageNumbers = lazy(() => import('@/pages/PageNumbers'));
 const Rotate = lazy(() => import('@/pages/Rotate'));
 const ImagesToPdf = lazy(() => import('@/pages/ImagesToPdf'));
+const ScanToPdf = lazy(() => import('@/pages/ScanToPdf'));
 const PageSelection = lazy(() => import('@/pages/PageSelection'));
 const Reorder = lazy(() => import('@/pages/Reorder'));
 const Protect = lazy(() => import('@/pages/Protect'));
@@ -63,7 +64,7 @@ export default function App() {
             <Route path="/editor/:fileId" element={<Editor />} />
             <Route path="/merge" element={<Merge />} /><Route path="/split" element={<Split />} /><Route path="/compress" element={<Compress />} />
             <Route path="/watermark" element={<Watermark />} /><Route path="/page-numbers" element={<PageNumbers />} /><Route path="/rotate" element={<Rotate />} />
-            <Route path="/images-to-pdf" element={<ImagesToPdf />} /><Route path="/scan-to-pdf" element={<ImagesToPdf scanMode />} />
+            <Route path="/images-to-pdf" element={<ImagesToPdf />} /><Route path="/scan-to-pdf" element={<ScanToPdf />} />
             <Route path="/extract-pages" element={<PageSelection mode="extract" />} /><Route path="/delete-pages" element={<PageSelection mode="delete" />} />
             <Route path="/reorder-pages" element={<Reorder />} /><Route path="/protect" element={<Protect />} /><Route path="/tools/:toolId" element={<AdvancedTool />} />
             <Route path="/profile" element={<Profile />} />
