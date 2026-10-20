@@ -16,3 +16,6 @@ scripts/record-demo.mjs
 scripts/capture-demo-scenes.mjs
 scripts/capture-editor-scenes.mjs
 scripts/render-demo-from-scenes.mjs
+scripts/make-3min-demo.mjs
+scripts/render-3min-demo.mjs
+scripts/recapture-admin-demo-scenes.mjs
