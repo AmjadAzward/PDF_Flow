@@ -15,6 +15,10 @@ test('admin can inspect creation, edit, password reset and device controls witho
   await login(page, adminEmail, adminPassword);
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole('heading', { name: 'User management' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'User management' })).toBeVisible();
+  await page.getByText('Deployment licenses', { exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Issue key' })).toBeEnabled();
   await expect(page.getByRole('heading', { name: 'Create account' })).toBeVisible();
   const edit = page.getByRole('button', { name: /^Edit / }).first();
   if (await edit.count()) {

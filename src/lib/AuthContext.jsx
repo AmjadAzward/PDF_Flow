@@ -36,10 +36,14 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     checkUserAuth();
     if (!supabase) return undefined;
-    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      // checkUserAuth owns the initial session until its profile is ready.
+      if (event === 'INITIAL_SESSION') return;
+      setIsLoadingAuth(true);
       setSession(nextSession);
-      loadProfile(nextSession?.user).catch(() => setProfile(null));
-      setIsLoadingAuth(false);
+      loadProfile(nextSession?.user)
+        .catch(() => setProfile(null))
+        .finally(() => setIsLoadingAuth(false));
     });
     return () => data.subscription.unsubscribe();
   }, [checkUserAuth, loadProfile]);
