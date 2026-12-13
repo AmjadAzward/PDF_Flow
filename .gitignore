@@ -19,3 +19,8 @@ scripts/render-demo-from-scenes.mjs
 scripts/make-3min-demo.mjs
 scripts/render-3min-demo.mjs
 scripts/recapture-admin-demo-scenes.mjs
+
+# Owner signing material
+*.pem
+!licensing/public.pem
+*.key

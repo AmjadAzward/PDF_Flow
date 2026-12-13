@@ -7,6 +7,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:licensed": "node licensing/build.mjs",
+    "license:issue": "node licensing/issue.mjs",
+    "test:license": "node --test licensing/license.test.mjs",
     "lint": "eslint . --quiet",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc -p ./jsconfig.json",

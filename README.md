@@ -78,6 +78,26 @@ flowchart LR
 
 Run `npm run build` and serve `dist/` over HTTPS. Use `npm run preview` to inspect the build locally. On Vercel, import the repository with the Vite preset. [vercel.json](vercel.json) handles direct links to app routes.
 
+### Optional signed deployments
+
+The MIT build stays free to self-host with `npm run build`. Customers who purchase a signed deployment certificate from the maintainer can build for one exact hostname. The certificate confirms that the maintainer issued it for that hostname. It does not certify the contents of a running site.
+
+1. Give the maintainer the deployment hostname, such as `pdf.example.com`.
+2. Set `PDF_FLOW_HOST` to that hostname and `PDF_FLOW_LICENSE` to the signed certificate in your build environment.
+3. Run `npm run build:licensed` and deploy the resulting `dist/` directory to that hostname. On Vercel, override the build command for the licensed project.
+
+The licensed build verifies the signature with [the public key](licensing/public.pem) and checks the hostname at runtime. Preview domains require a separate certificate or the free build. The certificate is public at `/pdf-flow-license.txt` and contains a random ID and hostname. Certificates have no expiration or remote revocation. Payment and delivery are handled manually.
+
+#### Issuing certificates
+
+Only the owner needs the Ed25519 private key. Keep it outside the checkout at `~/.config/pdf-flow/signing.pem` with owner-only permissions and an encrypted backup. Run this command from a trusted checkout and send the customer only its output.
+
+```bash
+npm run --silent license:issue -- pdf.example.com
+```
+
+Never place the signing key in the client, build environment or version control.
+
 ## Administration
 
 Only account pages require sign-in. Existing users can still sign in at `/login` to access their profile and previous local drafts. Administrators can manage accounts, roles, expiration dates, passwords and device access at `/admin`. Account restrictions apply to signed-in features. Visitors retain access to the PDF tools.
