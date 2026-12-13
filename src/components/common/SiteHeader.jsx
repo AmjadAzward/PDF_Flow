@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import ThemeToggle from '@/components/common/ThemeToggle';
 import { Link, useNavigate } from 'react-router-dom';
-import { Files, LogIn, LogOut, UserRound, Users } from 'lucide-react';
+import { Files, LogOut, UserRound, Users } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
 import {
   AlertDialog,
@@ -61,7 +61,7 @@ export default function SiteHeader() {
             </AlertDialogFooter>
           </AlertDialogContent>
           </AlertDialog>
-        </> : <Link to="/login" aria-label="Log in" className="grid h-9 w-9 place-items-center rounded-lg text-white hover:bg-white/15"><LogIn className="h-[18px] w-[18px]" /></Link>}
+        </> : <Link to="/drafts" aria-label="Recent drafts" title="Recent drafts" className="grid h-9 w-9 place-items-center rounded-lg text-white hover:bg-white/15"><Files className="h-[18px] w-[18px]" /></Link>}
       </div>
       <div className="fixed bottom-5 right-5 z-50 rounded-xl border border-primary bg-primary p-1 shadow-xl shadow-primary/25">
         <ThemeToggle className="text-white hover:bg-white/15 hover:text-white" />

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 228" role="img" aria-labelledby="title">
+  <title id="title">PDF Flow — Edit, organize and export PDFs in your browser</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".35">
+      <stop stop-color="#10153f"/><stop offset=".65" stop-color="#4935ac"/><stop offset="1" stop-color="#146684"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="228" rx="24" fill="url(#bg)"/>
+  <g fill="none" stroke="#97fff0" opacity=".25">
+    <circle cx="780" cy="114" r="107"/><circle cx="780" cy="114" r="91"/>
+  </g>
+  <g font-family="Arial, sans-serif" fill="white">
+    <text x="60" y="119" font-size="82" font-weight="700">PDF <tspan fill="#73f5db">Flow</tspan></text>
+    <text x="64" y="165" font-size="24">Edit, organize and export PDFs in your browser</text>
+  </g>
+  <g transform="translate(780 114)">
+    <rect x="-52" y="-67" width="104" height="134" rx="10" fill="#ff946c" transform="rotate(-20)"/>
+    <rect x="-52" y="-67" width="104" height="134" rx="10" fill="#51edcf" transform="rotate(-5)"/>
+    <g transform="rotate(10)">
+      <path d="M-42 -67H19L52 -34V57Q52 67 42 67H-42Q-52 67 -52 57V-57Q-52 -67 -42 -67" fill="white"/>
+      <path d="M19 -67V-34H52" fill="#c9caff"/>
+      <path d="M-30 -12H30M-30 9H30M-30 30H7" stroke="#513aca" stroke-width="8" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

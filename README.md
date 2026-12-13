@@ -1,235 +1,116 @@
-# PDF Flow
+<div align="center">
 
-PDF Flow is a planned browser-based workspace for viewing, editing, organizing,
-and exporting PDF documents. The project aims to bring frequently used PDF tools
-into one approachable interface while keeping document processing in the browser
-wherever an operation can be performed safely on the client.
+![PDF Flow](assets/banner.svg)
+
+[![Live app](https://img.shields.io/badge/Open-PDF_Flow-0f766e?style=for-the-badge&logo=vercel)](https://pdf-flow-app.vercel.app)
+![React](https://img.shields.io/badge/React-172554?style=for-the-badge&logo=react)
+![Vite](https://img.shields.io/badge/Vite-673ab7?style=for-the-badge&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-0369a1?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![PDF.js](https://img.shields.io/badge/PDF.js-c2410c?style=for-the-badge)
+
+**Open a PDF, make changes and download a copy. All PDF tools are free to use without an account.**
+
+[Tools](#tools) · [Quick start](#quick-start) · [Architecture](#architecture) · [Deployment](#deployment) · [Administration](#administration) · [Contributing](#contributing)
+
+</div>
+
+## Tools
+
+| Task | What you can do |
+| --- | --- |
+| Edit | Preview pages, add text and annotations, then export a copy. |
+| Organize | Merge files, split by range, extract, delete, rotate or reorder pages. |
+| Create | Combine images into a PDF or scan pages with a camera. |
+| Finish | Add watermarks and page numbers, compress a file or apply password protection. |
+| Resume | Open [Recent drafts](https://pdf-flow-app.vercel.app/drafts) to recover work in the same browser. |
 
 > [!IMPORTANT]
-> PDF Flow is in active development. Its core browser-based tools are runnable;
-> the advanced visual editor and account experience remain planned work.
+> Drafts are stored in IndexedDB. Anyone using the same browser profile can reopen guest drafts. Delete them after working on a shared device. Drafts expire after seven days of inactivity and are cleaned up when accessed or listed. Download a copy to keep your work.
 
-## Table of contents
+## Quick start
 
-- [Vision](#vision)
-- [Planned capabilities](#planned-capabilities)
-- [Architecture](#architecture)
-- [Project structure](#project-structure)
-- [Current implementation status](#current-implementation-status)
-- [Getting started](#getting-started)
-- [Development roadmap](#development-roadmap)
-- [Privacy and security](#privacy-and-security)
-- [Contributing](#contributing)
-- [License](#license)
-
-## Vision
-
-PDF Flow is intended to remove the friction of switching between separate tools
-for routine PDF work. A user should be able to upload a document, make visual or
-structural changes, preview the result, and download the finished file through a
-single workflow.
-
-The planned product principles are:
-
-- **Simple:** Common actions should be easy to discover and require few steps.
-- **Private:** Prefer client-side processing so documents do not need to leave the
-  browser.
-- **Responsive:** Support practical workflows across desktop and smaller screens.
-- **Reversible:** Provide undo and redo for editing operations where possible.
-- **Accessible:** Use semantic controls, keyboard interactions, and clear status
-  feedback.
-
-## Planned capabilities
-
-### PDF editing
-
-- Add, move, resize, and remove text overlays
-- Insert images and signatures
-- Draw freehand annotations
-- Add shapes and highlights
-- Apply redaction overlays
-- Select elements and edit their visual properties
-- Zoom, navigate, and preview pages
-- Undo and redo document changes
-
-### Page organization
-
-- Reorder pages
-- Rotate individual pages
-- Delete unwanted pages
-- Merge multiple PDF documents
-- Split a document by page ranges
-- Add page numbers with configurable placement
-
-### Document output
-
-- Add configurable watermarks
-- Compress PDF files
-- Preview the final document
-- Export and download the processed PDF
-- Package multiple split results as a ZIP archive
-
-### Account experience
-
-Supabase provides registration, login, email verification and password recovery.
-Every account receives the complete PdfFlow toolset. Profiles carry an admin or
-user role, while Row Level Security and a server-side Edge Function protect
-privileged account-management operations.
-
-## Architecture
-
-PDF Flow is structured as a React single-page application. The intended technical
-direction is:
-
-| Area | Planned responsibility |
-| --- | --- |
-| React | Page composition, editor state, and reusable interface components |
-| Vite | Local development server and production bundling |
-| Tailwind CSS | Responsive styling and theme tokens |
-| PDF.js | PDF loading, parsing, and page rendering |
-| Client-side PDF library | Document modification and export |
-| Browser storage/state | Temporary editing sessions and local workflow state |
-
-The editor is organized around small hooks and components. Rendering, element
-interaction, page operations, and export logic have separate planned modules so
-they can evolve independently.
-
-## Project structure
-
-```text
-PDF_Flow/
-|-- supabase/                     Database migrations and secure Edge Functions
-|-- src/
-|   |-- api/                      API client integration
-|   |-- components/
-|   |   |-- common/               Shared headers, buttons, dialogs, and branding
-|   |   |-- editor/               PDF canvas, toolbar, overlays, and properties
-|   |   |-- home/                 Landing-page upload and quick-tool sections
-|   |   |-- merge/                Merge workflow components
-|   |   |-- split/                Split workflow components
-|   |   `-- ui/                   Reusable UI primitives
-|   |-- hooks/                    Editor state and document workflow hooks
-|   |-- lib/
-|   |   `-- pdf/                  PDF loading, editing, rendering, and export logic
-|   |-- pages/                    Route-level application screens
-|   |-- utils/                    Shared utility functions
-|   |-- App.jsx                   Application shell and routing entry point
-|   `-- main.jsx                  Browser application entry point
-|-- index.html                    HTML entry document
-|-- package.json                 Package metadata and scripts
-|-- tailwind.config.js           Tailwind configuration
-`-- vite.config.js               Vite configuration
-```
-
-## Current implementation status
-
-As of the current repository version:
-
-- The directory and module layout has been created.
-- The responsive landing page and local PDF file picker are implemented.
-- The Vite development and production build configuration is operational.
-- Local PDF merge, range extraction, rotation, optimization, watermarking, text
-  stamping, and page numbering are implemented.
-- Selected PDFs can be previewed in the browser before processing.
-- The admin dashboard creates accounts and manages roles, status, and password-reset emails.
-- `createPageUrl` provides a small page-name-to-URL helper.
-- Authenticated users receive access to the complete toolset.
-- No automated tests or continuous-integration workflow are configured.
-
-This status section is intentionally explicit so contributors do not mistake the
-scaffold for a working release.
-
-## Getting started
-
-Install the dependencies and start the local Vite development server:
+Use Node.js 22 and npm. The public workspace runs without Supabase credentials.
 
 ```bash
 git clone https://github.com/AmjadAzward/PDF_Flow.git
 cd PDF_Flow
-npm install
+npm ci
 npm run dev
 ```
 
-### Supabase authentication setup
+Open the local URL printed by Vite. Drop a PDF on the home page to start editing, or choose a tool first.
 
-1. Create a Supabase project and copy `.env.example` to `.env.local`.
-2. Add the project URL and publishable key to `.env.local`.
-3. Run `supabase/migrations/202610100001_auth_plans.sql` in the Supabase SQL editor.
-4. Register the owner account, then run the final commented SQL statement in the migration with the owner's email to grant admin access.
-5. Deploy the admin function with `supabase functions deploy admin-users`.
-6. Password changes are performed by an administrator from User Management.
+## Architecture
 
-The browser receives only the publishable key. User creation, deletion, role changes and plan changes run in the server-side Edge Function using Supabase-managed secrets.
-
-Create an optimized production build with:
-
-```bash
-npm run build
+```mermaid
+flowchart LR
+    A[Local files] --> B[React workspace]
+    B --> C[PDF.js preview]
+    B --> D[IndexedDB drafts]
+    D --> B
+    B --> E[PDF processing]
+    E --> F[Download]
+    G[Admin dashboard] --> H[Supabase Auth and Edge Functions]
+    style A fill:#0369a1,color:#fff
+    style B fill:#513aca,color:#fff
+    style C fill:#be185d,color:#fff
+    style D fill:#0f766e,color:#fff
+    style E fill:#c2410c,color:#fff
+    style F fill:#166534,color:#fff
+    style G fill:#334155,color:#fff
+    style H fill:#047857,color:#fff
 ```
 
-## Development roadmap
+### Project structure
 
-### Phase 1: Application foundation
+| Path | Responsibility |
+| --- | --- |
+| [src/App.jsx](src/App.jsx) | Routes and account access checks |
+| [src/pages](src/pages) | Editor, document tools, drafts and administration |
+| [src/components](src/components) | Editor canvas, toolbars, upload controls and shared UI |
+| [src/hooks](src/hooks) | File selection and editing workflows |
+| [src/lib/pdf](src/lib/pdf) | PDF rendering, processing, draft storage and export |
+| [supabase](supabase) | Account migrations and Edge Functions |
+| [tests/e2e](tests/e2e) | Playwright browser and accessibility tests |
 
-- Define package dependencies and npm scripts
-- Configure Vite, React, Tailwind CSS, and linting
-- Add routing and the shared application layout
-- Establish theme tokens and reusable UI primitives
+## Deployment
 
-### Phase 2: Document workspace
+Run `npm run build` and serve `dist/` over HTTPS. Use `npm run preview` to inspect the build locally. On Vercel, import the repository with the Vite preset. [vercel.json](vercel.json) handles direct links to app routes.
 
-- Validate and load local PDF files
-- Render pages and thumbnails
-- Add page navigation, selection, and zoom controls
-- Establish editor state with undo and redo
+## Administration
 
-### Phase 3: Editing and page tools
+Only account pages require sign-in. Existing users can still sign in at `/login` to access their profile and previous local drafts. Administrators can manage accounts, roles, expiration dates, passwords and device access at `/admin`. Account restrictions apply to signed-in features. Visitors retain access to the PDF tools.
 
-- Implement text, image, drawing, shape, highlight, and redaction tools
-- Add signatures, watermarks, and page numbers
-- Implement merge, split, rotate, reorder, and delete operations
+For a new installation with administration enabled, follow these steps.
 
-### Phase 4: Export and quality
+1. Create a Supabase project. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Set the same values in Vercel before building.
+2. Apply all [database migrations](supabase/migrations) in filename order. Create the owner account in Supabase Auth and use the commented owner promotion query at the end of the [first migration](supabase/migrations/202610100001_auth_plans.sql) with the owner's email.
+3. Update the project and redirect URLs in [supabase/config.toml](supabase/config.toml) for your deployment. Link the Supabase CLI to your project and deploy the functions.
 
-- Render editor overlays into exported documents
-- Add compression and ZIP output where appropriate
-- Improve keyboard and screen-reader accessibility
-- Add unit, integration, and browser-level tests
-- Add automated linting and build checks
+```bash
+supabase functions deploy auth-login
+supabase functions deploy device-access
+supabase functions deploy admin-users
+```
 
-## Privacy and security
-
-PDF documents can contain confidential information. The intended design therefore
-prefers local browser processing and avoids uploading document contents unless a
-feature explicitly requires a server. Before a production release, the project
-should document every network interaction and verify that temporary document data
-is released when a session ends.
-
-Contributors should never commit real personal, financial, legal, or otherwise
-sensitive documents as test fixtures. Use generated or properly anonymized files.
+Keep service credentials in Supabase. Only publishable keys belong in the browser. Retain Row Level Security and the server-side administrator checks.
 
 ## Contributing
 
-The project is still establishing its foundation. If you contribute:
+Create a focused branch from `main`. Use generated or anonymized PDFs for tests. Describe the change, verification steps and limitations in your pull request.
 
-1. Create a focused branch from `main`.
-2. Keep each change limited to one clear purpose.
-3. Add or update tests when executable functionality is introduced.
-4. Run the available lint and build checks before opening a pull request.
-5. Describe the behavior, verification steps, and any known limitations in the
-   pull request.
-
-Commit messages should be concise and describe the purpose of the change. A
-Conventional Commits-style format is recommended, for example:
-
-```text
-feat: add PDF rotation controls
-fix: preserve overlay position while zooming
-docs: document local development setup
+```bash
+npm run lint
+npm run typecheck
+npm run build
+npx playwright install chromium
+npm run test:e2e
 ```
 
-## License
+Playwright tests desktop, tablet and mobile layouts. Account tests require dedicated test credentials from [the environment template](.env.example).
 
-No license has been selected. Until a license is added, the repository remains
-fully protected by copyright and no permission is granted to copy, modify, or
-redistribute the code beyond what applicable law permits.
+### Roadmap
+
+- Improve keyboard navigation and screen-reader feedback in the editor.
+- Expand undo and redo coverage and test exported annotations.
+- Add ZIP downloads for batches of split documents.

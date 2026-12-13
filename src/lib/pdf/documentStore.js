@@ -1,3 +1,4 @@
+import { supabase } from '@/api/supabaseClient';
 import { uid } from './utils';
 
 const DB_NAME = 'pdfflow-drafts';
@@ -13,9 +14,12 @@ const toMetadata = (document) => ({
   pageCount: document.pages?.length || document.sources?.reduce((total, source) => total + (source.pageCount || 0), 0) || 0,
 });
 
-function openDraftDb() {
+async function openDraftDb() {
+  // Keep pre-existing signed-in drafts out of the public workspace.
+  const session = supabase && (await supabase.auth.getSession()).data.session;
+  const database = session ? DB_NAME : 'pdfflow-guest-drafts';
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 2);
+    const request = indexedDB.open(database, 2);
     request.onupgradeneeded = () => {
       const db = request.result;
       const documentsStore = db.objectStoreNames.contains(STORE_NAME)

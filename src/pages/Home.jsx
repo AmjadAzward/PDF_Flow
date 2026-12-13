@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import SiteHeader from '@/components/common/SiteHeader';
 import ProcessingModal from '@/components/common/ProcessingModal';
@@ -7,13 +7,10 @@ import HomeHero from '@/components/home/HomeHero';
 import PDFUploader from '@/components/home/PDFUploader';
 import QuickTools from '@/components/home/QuickTools';
 import usePDFUpload from '@/hooks/usePDFUpload';
-import { useAuth } from '@/lib/AuthContext';
 import LargeFileDialog from '@/components/common/LargeFileDialog';
 
 export default function Home() {
   const location = useLocation();
-  const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
   const uploader = usePDFUpload();
   const { upload, progress } = uploader;
   const pickerRef = useRef(null);
@@ -23,7 +20,6 @@ export default function Home() {
   const selectedQuery = selectedTool ? `?tool=${selectedTool}` : '';
 
   const pick = (query = selectedQuery) => {
-    if (!isAuthenticated) { navigate('/login'); return; }
     queryRef.current = query;
     pickerRef.current?.click();
   };
@@ -41,7 +37,7 @@ export default function Home() {
           transition={{ delay: 0.15, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           className="mx-auto mt-12 max-w-2xl"
         >
-          <PDFUploader title="Drop your PDF here" subtitle={isAuthenticated ? 'or click to browse your files' : 'Log in to start working with PDFs'} onFiles={([f]) => isAuthenticated ? upload(f, { query: selectedQuery }) : navigate('/login')} />
+          <PDFUploader title="Drop your PDF here" subtitle="or click to browse your files" onFiles={([f]) => upload(f, { query: selectedQuery })} />
         </motion.div>
         <QuickTools onPick={pick} />
         </div>

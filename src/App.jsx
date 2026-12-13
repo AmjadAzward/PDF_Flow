@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from '@/lib/AuthContext';
 import AccessGate, { AdminGate } from '@/components/AccessGate';
 import ScrollToTop from '@/components/ScrollToTop';
@@ -56,22 +56,19 @@ export default function App() {
         <ScrollToTop />
         <Suspense fallback={<div className="grid min-h-screen place-items-center text-muted-foreground">Loading…</div>}><Routes>
           <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Navigate to="/login" replace />} />
-          <Route path="/forgot-password" element={<Navigate to="/login" replace />} />
-          <Route path="/reset-password" element={<Navigate to="/login" replace />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/editor/:fileId" element={<Editor />} />
+          <Route path="/merge" element={<Merge />} /><Route path="/split" element={<Split />} /><Route path="/compress" element={<Compress />} />
+          <Route path="/watermark" element={<Watermark />} /><Route path="/page-numbers" element={<PageNumbers />} /><Route path="/rotate" element={<Rotate />} />
+          <Route path="/images-to-pdf" element={<ImagesToPdf />} /><Route path="/scan-to-pdf" element={<ScanToPdf />} />
+          <Route path="/extract-pages" element={<PageSelection mode="extract" />} /><Route path="/delete-pages" element={<PageSelection mode="delete" />} />
+          <Route path="/reorder-pages" element={<Reorder />} /><Route path="/protect" element={<Protect />} /><Route path="/tools/:toolId" element={<AdvancedTool />} />
+          <Route path="/drafts" element={<Drafts />} />
           <Route element={<AccessGate />}>
-            <Route path="/" element={<Home />} />
-            <Route path="/editor/:fileId" element={<Editor />} />
-            <Route path="/merge" element={<Merge />} /><Route path="/split" element={<Split />} /><Route path="/compress" element={<Compress />} />
-            <Route path="/watermark" element={<Watermark />} /><Route path="/page-numbers" element={<PageNumbers />} /><Route path="/rotate" element={<Rotate />} />
-            <Route path="/images-to-pdf" element={<ImagesToPdf />} /><Route path="/scan-to-pdf" element={<ScanToPdf />} />
-            <Route path="/extract-pages" element={<PageSelection mode="extract" />} /><Route path="/delete-pages" element={<PageSelection mode="delete" />} />
-            <Route path="/reorder-pages" element={<Reorder />} /><Route path="/protect" element={<Protect />} /><Route path="/tools/:toolId" element={<AdvancedTool />} />
             <Route path="/profile" element={<Profile />} />
-            <Route path="/drafts" element={<Drafts />} />
-          </Route>
-          <Route element={<AdminGate />}>
-            <Route path="/admin" element={<Admin />} />
+            <Route element={<AdminGate />}>
+              <Route path="/admin" element={<Admin />} />
+            </Route>
           </Route>
           <Route path="*" element={<PageNotFound />} />
         </Routes></Suspense>

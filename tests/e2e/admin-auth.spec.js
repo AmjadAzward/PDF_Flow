@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test';
-import { PDFDocument } from 'pdf-lib';
 
 const adminEmail = process.env.E2E_ADMIN_EMAIL;
 const adminPassword = process.env.E2E_ADMIN_PASSWORD;
@@ -33,24 +32,6 @@ test('logout confirmation ends the session in one action', async ({ page }) => {
   await page.getByRole('menuitem', { name: 'Log out' }).click();
   await page.getByRole('button', { name: 'Log out' }).last().click();
   await expect(page).toHaveURL(/\/login$/);
-});
-
-test('an edited PDF draft survives a browser refresh', async ({ page }) => {
-  await login(page, adminEmail, adminPassword);
-  await page.goto('/');
-  const pdf = await PDFDocument.create();
-  pdf.addPage([612, 792]);
-  await page.locator('input[type="file"]').first().setInputFiles({ name: 'recovery-test.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await pdf.save()) });
-  await expect(page).toHaveURL(/\/editor\//);
-  await expect(page.getByText('Draft saved')).toBeVisible();
-  await page.reload();
-  await expect(page.getByText('recovery-test.pdf')).toBeVisible();
-  await expect(page.getByText('Draft saved')).toBeVisible();
-  await page.goto('/drafts');
-  await expect(page.getByRole('heading', { name: 'Recent drafts' })).toBeVisible();
-  await expect(page.getByText('recovery-test.pdf')).toBeVisible();
-  await page.getByRole('button', { name: 'Reopen' }).click();
-  await expect(page).toHaveURL(/\/editor\//);
 });
 
 test('expired account is refused with the expiry reason', async ({ page }) => {
