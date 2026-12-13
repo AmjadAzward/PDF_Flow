@@ -1,3 +1,4 @@
+import LicenseManager from "@/components/LicenseManager";
 import React, { useCallback, useEffect, useState } from 'react';
 import { Activity, CalendarPlus, Clock3, Laptop, MonitorX, Pencil, RefreshCw, ShieldCheck, Trash2, UserCheck, UserPlus, UserX } from 'lucide-react';
 import { supabase } from '@/api/supabaseClient';
@@ -113,6 +114,7 @@ export default function Admin() {
 
   return <div className="min-h-screen bg-background"><SiteHeader /><main className="mx-auto max-w-7xl px-5 pb-24 pt-14">
     <ToolPageHeader icon={ShieldCheck} title="User management" description="Create user accounts, reset passwords, and control access." />
+    <LicenseManager />
     <section className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">{dashboardMetrics.map(({ label, value, icon: Icon }) => <div key={label} className="rounded-2xl border bg-card p-4"><div className="flex items-center justify-between"><p className="text-sm text-muted-foreground">{label}</p><Icon className="h-4 w-4 text-primary" /></div><p className="mt-2 text-3xl font-semibold">{value}</p></div>)}</section>
     {expiringUsers.length > 0 && <section className="mt-4 rounded-2xl border border-primary/30 bg-primary/5 p-4"><div className="flex items-center gap-2 font-semibold"><Clock3 className="h-4 w-4 text-primary" /> Expiring soon</div><div className="mt-3 flex flex-wrap gap-2">{expiringUsers.map((user) => <button type="button" key={user.id} onClick={() => setEditing({ ...user, password: '' })} className="rounded-full border bg-background px-3 py-1.5 text-sm hover:border-primary hover:text-primary">{user.display_name || user.email} · {user.expires_at}</button>)}</div></section>}
     <section className="mt-6 rounded-2xl border bg-card p-5">

@@ -5,22 +5,26 @@ import App from "./App.jsx";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { queryClientInstance } from "@/lib/query-client";
+import DeploymentGate from "./components/DeploymentGate";
 import "./index.css";
 
-const licensedHost = import.meta.env.PDF_FLOW_LICENSED_HOST;
-const wrongHost = licensedHost && licensedHost !== window.location.hostname;
+const offlineHost = import.meta.env.PDF_FLOW_OFFLINE_HOST;
+const certificate = import.meta.env.PDF_FLOW_CERTIFICATE;
+const workspace = (
+  <QueryClientProvider client={queryClientInstance}>
+    <TooltipProvider>
+      <App />
+      <Toaster />
+    </TooltipProvider>
+  </QueryClientProvider>
+);
 
-ReactDOM.createRoot(document.getElementById("root")).render(
+ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    {wrongHost ? (
-      <main role="alert">This licensed build is configured for {licensedHost}. Check your deployment hostname.</main>
-    ) : (
-      <QueryClientProvider client={queryClientInstance}>
-        <TooltipProvider>
-          <App />
-          <Toaster />
-        </TooltipProvider>
-      </QueryClientProvider>
-    )}
+    {offlineHost && offlineHost !== window.location.hostname ? (
+      <main role="alert">This build is registered to {offlineHost}.</main>
+    ) : certificate ? (
+      <DeploymentGate certificate={certificate}>{workspace}</DeploymentGate>
+    ) : workspace}
   </React.StrictMode>,
 );

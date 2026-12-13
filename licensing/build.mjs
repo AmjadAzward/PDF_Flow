@@ -1,17 +1,14 @@
-import { readFileSync } from 'node:fs';
 import { build } from 'vite';
-import { validate } from './license.mjs';
+import { authorize, verificationUrl } from './online.mjs';
 
-const publicKey = readFileSync(new URL('./public.pem', import.meta.url));
-const token = process.env.PDF_FLOW_LICENSE;
-const { host, id } = validate(token, process.env.PDF_FLOW_HOST, publicKey);
-console.log(`Verified deployment license ${id} for ${host}`);
+const certificate = await authorize(process.env.PDF_FLOW_HOST?.trim().toLowerCase(), process.env.PDF_FLOW_LICENSE);
+delete process.env.PDF_FLOW_LICENSE;
 await build({
-  define: { 'import.meta.env.PDF_FLOW_LICENSED_HOST': JSON.stringify(host) },
+  define: { 'import.meta.env.PDF_FLOW_CERTIFICATE': JSON.stringify(certificate) },
   plugins: [{
     name: 'pdf-flow-certificate',
     generateBundle() {
-      this.emitFile({ type: 'asset', fileName: 'pdf-flow-license.txt', source: token });
+      this.emitFile({ type: 'asset', fileName: 'pdf-flow-license.txt', source: verificationUrl(certificate) });
     },
   }],
 });

@@ -33,3 +33,8 @@ max_namespaces = 10
 
 [storage.image_transformation]
 enabled = true
+
+[functions.deployment-licenses]
+# Public certificate lookups and build credentials use separate checks.
+# All management actions verify the caller's session and active admin role.
+verify_jwt = false

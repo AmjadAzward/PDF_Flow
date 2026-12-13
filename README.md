@@ -78,25 +78,36 @@ flowchart LR
 
 Run `npm run build` and serve `dist/` over HTTPS. Use `npm run preview` to inspect the build locally. On Vercel, import the repository with the Vite preset. [vercel.json](vercel.json) handles direct links to app routes.
 
-### Optional signed deployments
+### Managed deployment licenses
 
-The MIT build stays free to self-host with `npm run build`. Customers who purchase a signed deployment certificate from the maintainer can build for one exact hostname. The certificate confirms that the maintainer issued it for that hostname. It does not certify the contents of a running site.
+The default `npm run build` works without a license or network check. The MIT source remains available for modification and self-hosting. The optional service authorizes managed builds and publishes a live record of the registered hostname. It cannot prevent someone from modifying a client, copying files or using the free build.
 
-1. Give the maintainer the deployment hostname, such as `pdf.example.com`.
-2. Set `PDF_FLOW_HOST` to that hostname and `PDF_FLOW_LICENSE` to the signed certificate in your build environment.
-3. Run `npm run build:licensed` and deploy the resulting `dist/` directory to that hostname. On Vercel, override the build command for the licensed project.
+#### Issuer setup
 
-The licensed build verifies the signature with [the public key](licensing/public.pem) and checks the hostname at runtime. Preview domains require a separate certificate or the free build. The certificate is public at `/pdf-flow-license.txt` and contains a random ID and hostname. Certificates have no expiration or remote revocation. Payment and delivery are handled manually.
-
-#### Issuing certificates
-
-Only the owner needs the Ed25519 private key. Keep it outside the checkout at `~/.config/pdf-flow/signing.pem` with owner-only permissions and an encrypted backup. Run this command from a trusted checkout and send the customer only its output.
+Use the issuer's Supabase project for the license registry. For an existing project, apply [the license migration](supabase/migrations/202612130001_deployment_licenses.sql) once and deploy the function. For a new project, apply all migrations in order as described below. If you operate an independent registry, change the issuer URL in [online.mjs](licensing/online.mjs) to your project.
 
 ```bash
-npm run --silent license:issue -- pdf.example.com
+npx supabase login
+npx supabase functions deploy deployment-licenses --remote=YOUR_PROJECT_REF --use-api
 ```
 
-Never place the signing key in the client, build environment or version control.
+In the issuer's free installation, sign in at `/admin`, open **Deployment licenses**, enter the hostname and expiry, then select **Issue key**. Store the one-time key securely and deliver it privately. The database stores its SHA-256 hash. Revoke and replace a lost key. Payment and delivery are manual.
+
+Pause and activate are reversible. Revocation is permanent. Changing expiry does not reactivate a paused license. The dashboard shows successful build authorizations and the most recent authorization time. These counts include rebuilds and authorizations followed by a failed bundle step.
+
+#### Customer setup
+
+1. Set `PDF_FLOW_HOST` to the exact hostname, for example `pdf.example.com`, without a scheme, path or port.
+2. Store the issued `PDF_FLOW_LICENSE` as a private build environment variable. Keep it out of source control and never use a `VITE_` prefix. The build reads exported process variables directly.
+3. Run `npm run build:licensed` and deploy `dist/` to that hostname. On Vercel set the build command and both production environment variables. Use the free build for unrelated preview domains.
+
+The build sends the hostname and key to the issuer over HTTPS. Only the hostname, public certificate ID and verification URL reach the site. Open `/pdf-flow-license.txt` for the issuer verification URL. A valid response confirms the registry entry for the claimed hostname. It does not verify domain ownership or the integrity of the deployed code.
+
+On each full page load the licensed site checks the hostname and public ID with the issuer. This request exposes the visitor's IP address to the service and sends no PDFs. If the service is unavailable, the licensed site offers a retry. Revocation, pause and expiry block new authorizations and subsequent page loads. Existing editing sessions continue.
+
+#### Legacy offline certificates
+
+Previously issued Ed25519 certificates use `npm run build:offline` with the original environment variables. They have no remote expiry or revocation. Never use a managed key with the offline build. The offline signing key stays at `~/.config/pdf-flow/signing.pem` on the owner's computer. Keep an encrypted backup. The online service does not need this file.
 
 ## Administration
 
@@ -123,6 +134,7 @@ Create a focused branch from `main`. Use generated or anonymized PDFs for tests.
 ```bash
 npm run lint
 npm run typecheck
+npm run test:license
 npm run build
 npx playwright install chromium
 npm run test:e2e
