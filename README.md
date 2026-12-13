@@ -2,7 +2,8 @@
 
 ![PDF Flow](assets/banner.svg)
 
-[![Live app](https://img.shields.io/badge/Open-PDF_Flow-0f766e?style=for-the-badge&logo=vercel)](https://pdf-flow-app.vercel.app)
+[![Live app](https://img.shields.io/badge/Open-PDF_Flow-0f766e?style=for-the-badge&logo=vercel)](https://pdf-flow-flax.vercel.app)
+[![MIT license](https://img.shields.io/badge/License-MIT-be185d?style=for-the-badge)](LICENSE)
 ![React](https://img.shields.io/badge/React-172554?style=for-the-badge&logo=react)
 ![Vite](https://img.shields.io/badge/Vite-673ab7?style=for-the-badge&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-0369a1?style=for-the-badge&logo=tailwindcss&logoColor=white)
@@ -22,7 +23,7 @@
 | Organize | Merge files, split by range, extract, delete, rotate or reorder pages. |
 | Create | Combine images into a PDF or scan pages with a camera. |
 | Finish | Add watermarks and page numbers, compress a file or apply password protection. |
-| Resume | Open [Recent drafts](https://pdf-flow-app.vercel.app/drafts) to recover work in the same browser. |
+| Resume | Open [Recent drafts](https://pdf-flow-flax.vercel.app/drafts) to recover work in the same browser. |
 
 > [!IMPORTANT]
 > Drafts are stored in IndexedDB. Anyone using the same browser profile can reopen guest drafts. Delete them after working on a shared device. Drafts expire after seven days of inactivity and are cleaned up when accessed or listed. Download a copy to keep your work.
@@ -114,3 +115,7 @@ Playwright tests desktop, tablet and mobile layouts. Account tests require dedic
 - Improve keyboard navigation and screen-reader feedback in the editor.
 - Expand undo and redo coverage and test exported annotations.
 - Add ZIP downloads for batches of split documents.
+
+## License
+
+PDF Flow is open source under the [MIT License](LICENSE). You can use, modify and redistribute it, including commercially, with the license and copyright notice.
