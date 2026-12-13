@@ -24,3 +24,8 @@ scripts/recapture-admin-demo-scenes.mjs
 *.pem
 !licensing/public.pem
 *.key
+*.enc
+*.dump
+admin-password.txt
+database-password.txt
+recovered.json

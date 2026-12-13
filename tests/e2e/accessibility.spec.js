@@ -46,3 +46,20 @@ test('invalid login announces an accessible error', async ({ page }) => {
   await page.getByRole('button', { name: 'Log in' }).click();
   await expect(page.locator('[role="alert"]')).toBeVisible();
 });
+
+test('private mode opens PDFs without creating a persistent draft', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('checkbox', { name: 'Private mode for this tab' }).check();
+  const pdf = await PDFDocument.create();
+  pdf.addPage();
+  await page.locator('input[type=file]').first().setInputFiles({
+    name: 'private.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await pdf.save()),
+  });
+  await expect(page.getByText('Private · not saved')).toBeAttached();
+  await expect(page.getByText('private.pdf')).toBeVisible();
+  await page.waitForTimeout(1000);
+  expect(await page.evaluate(async () => (await indexedDB.databases()).map(item => item.name)))
+    .not.toContain('pdfflow-guest-drafts');
+  await page.goto('/drafts');
+  await expect(page.getByText('No recent drafts')).toBeVisible();
+});

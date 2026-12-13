@@ -1,3 +1,4 @@
+import { hasSecondFactor } from '../_shared/assurance.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' };
@@ -12,6 +13,7 @@ Deno.serve(async (req) => {
     const token = authorization.replace(/^Bearer\s+/i, '');
     const { data: caller } = await admin.auth.getUser(token);
     if (!caller.user) throw new Error('Unauthorized');
+    if (!hasSecondFactor(token, caller.user.id)) return json({ error: 'Admin verification required' }, 403);
     const { data: profile } = await admin.from('profiles').select('role,status').eq('id', caller.user.id).single();
     if (profile?.role !== 'admin' || profile?.status !== 'active') throw new Error('Admin access required');
 

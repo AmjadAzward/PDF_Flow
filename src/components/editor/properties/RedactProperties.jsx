@@ -5,7 +5,7 @@ export default function RedactProperties({ values, onChange, onCommit }) {
   return (
     <div className="space-y-5">
       <p className="text-xs text-muted-foreground">
-        Drag on the page to draw an opaque box over content. Covered text stays in the underlying PDF.
+        Cover the entire sensitive area. Export turns all pages into images and removes covered content from the copy. Original files and drafts still contain it. Review the download before sharing.
       </p>
       <ColorField label="Box color" value={values.fill} onChange={(fill, t) => onChange({ fill }, t)} onCommit={onCommit} />
     </div>

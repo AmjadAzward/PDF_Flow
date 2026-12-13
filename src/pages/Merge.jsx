@@ -33,7 +33,7 @@ export default function Merge() {
     setMessage(null);
   };
 
-  const openInEditor = () => navigate(`/editor/${createDocument('merged.pdf', files)}`);
+  const openInEditor = async () => navigate(`/editor/${await createDocument('merged.pdf', files)}`);
 
   const download = async () => {
     setMessage('Merging PDFs…');

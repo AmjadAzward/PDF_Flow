@@ -1,7 +1,15 @@
 import { supabase } from '@/api/supabaseClient';
 import { uid } from './utils';
 
-const DB_NAME = 'pdfflow-drafts';
+export const privateMode = () => sessionStorage.getItem('pdf-flow-private') === '1';
+
+async function scope() {
+  const result = supabase && await supabase.auth.getSession();
+  if (result?.error) throw result.error;
+  const user = result?.data.session?.user;
+  const name = user ? 'pdfflow-account-' + user.id : 'pdfflow-guest-drafts';
+  return privateMode() ? 'memory:' + name : name;
+}
 const STORE_NAME = 'documents';
 const META_STORE_NAME = 'draft-metadata';
 const MAX_DRAFT_AGE = 7 * 24 * 60 * 60 * 1000;
@@ -14,10 +22,7 @@ const toMetadata = (document) => ({
   pageCount: document.pages?.length || document.sources?.reduce((total, source) => total + (source.pageCount || 0), 0) || 0,
 });
 
-async function openDraftDb() {
-  // Keep pre-existing signed-in drafts out of the public workspace.
-  const session = supabase && (await supabase.auth.getSession()).data.session;
-  const database = session ? DB_NAME : 'pdfflow-guest-drafts';
+function openDraftDb(database) {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(database, 2);
     request.onupgradeneeded = () => {
@@ -40,68 +45,95 @@ async function openDraftDb() {
   });
 }
 
-async function withStore(mode, run, storeName = STORE_NAME) {
-  if (typeof indexedDB === 'undefined') return null;
-  const db = await openDraftDb();
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(storeName, mode);
-    const request = run(transaction.objectStore(storeName));
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-    transaction.oncomplete = () => db.close();
+async function transaction(database, mode, run) {
+  const db = await openDraftDb(database);
+  try {
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction([STORE_NAME, META_STORE_NAME], mode);
+      tx.onabort = () => reject(tx.error || new Error('Draft transaction cancelled'));
+      const request = run(tx.objectStore(STORE_NAME), tx.objectStore(META_STORE_NAME));
+      tx.oncomplete = () => resolve(request?.result);
+    });
+  } finally {
+    db.close();
+  }
+}
+
+const documents = new Map();
+const cacheKey = (database, id) => database + ':' + id;
+
+async function store(database, document) {
+  documents.set(cacheKey(database, document.id), document);
+  if (database.startsWith('memory:')) return;
+  await transaction(database, 'readwrite', (docs, meta) => {
+    docs.put(document);
+    meta.put(toMetadata(document));
   });
 }
 
-// Hot state remains in memory; IndexedDB provides private, local crash recovery.
-const documents = new Map();
-
-export function createDocument(name, sources) {
+export async function createDocument(name, sources) {
+  const database = await scope();
   const id = uid();
-  const document = { id, name, sources, pages: null, updatedAt: Date.now() };
-  documents.set(id, document);
-  void withStore('readwrite', (store) => store.put(document)).catch(console.error);
-  void withStore('readwrite', (store) => store.put(toMetadata(document)), META_STORE_NAME).catch(console.error);
+  const doc = { id, name, sources, pages: null, updatedAt: Date.now() };
+  // Keep editing possible when the browser denies persistent storage.
+  void store(database, doc).catch(() => {});
   return id;
 }
 
 export async function getDocument(id) {
-  if (documents.has(id)) return documents.get(id);
-  const document = await withStore('readonly', (store) => store.get(id));
-  if (!document || Date.now() - document.updatedAt > MAX_DRAFT_AGE) {
-    if (document) await removeDocument(id);
+  const database = await scope();
+  const key = cacheKey(database, id);
+  const cached = documents.get(key);
+  if (database.startsWith('memory:')) return cached ?? null;
+  const doc = cached || await transaction(database, 'readonly', docs => docs.get(id));
+  if (!doc || Date.now() - doc.updatedAt > MAX_DRAFT_AGE) {
+    if (doc) await removeFrom(database, id);
     return null;
   }
-  documents.set(id, document);
-  return document;
+  documents.set(key, doc);
+  return doc;
 }
 
 export async function saveDocumentDraft(id, pages, sources) {
-  const current = documents.get(id) || await getDocument(id);
-  if (!current) return;
-  const document = { ...current, sources: sources || current.sources, pages, updatedAt: Date.now() };
-  documents.set(id, document);
-  await withStore('readwrite', (store) => store.put(document));
-  await withStore('readwrite', (store) => store.put(toMetadata(document)), META_STORE_NAME);
+  const database = await scope();
+  const current = documents.get(cacheKey(database, id));
+  if (!current) throw new Error('The draft belongs to a different session.');
+  await store(database, { ...current, sources: sources || current.sources, pages, updatedAt: Date.now() });
+}
+
+async function removeFrom(database, id) {
+  documents.delete(cacheKey(database, id));
+  if (database.startsWith('memory:')) return;
+  await transaction(database, 'readwrite', (docs, meta) => {
+    docs.delete(id);
+    meta.delete(id);
+  });
 }
 
 export async function removeDocument(id) {
-  documents.delete(id);
-  await withStore('readwrite', (store) => store.delete(id));
-  await withStore('readwrite', (store) => store.delete(id), META_STORE_NAME);
+  await removeFrom(await scope(), id);
 }
 
 export async function listDocumentDrafts() {
-  const metadata = await withStore('readonly', (store) => store.getAll(), META_STORE_NAME) || [];
+  const database = await scope();
+  if (database.startsWith('memory:')) return [];
+  const metadata = await transaction(database, 'readonly', (_, meta) => meta.getAll());
   const active = [];
   for (const draft of metadata) {
-    if (Date.now() - draft.updatedAt > MAX_DRAFT_AGE) await removeDocument(draft.id);
+    if (Date.now() - draft.updatedAt > MAX_DRAFT_AGE) await removeFrom(database, draft.id);
     else active.push(draft);
   }
   return active.sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
 export async function clearDocumentDrafts() {
-  documents.clear();
-  await withStore('readwrite', (store) => store.clear());
-  await withStore('readwrite', (store) => store.clear(), META_STORE_NAME);
+  const database = await scope();
+  for (const key of documents.keys()) {
+    if (key.startsWith(database + ':')) documents.delete(key);
+  }
+  if (database.startsWith('memory:')) return;
+  await transaction(database, 'readwrite', (docs, meta) => {
+    docs.clear();
+    meta.clear();
+  });
 }

@@ -17,7 +17,7 @@ export default function usePDFUpload() {
     setProgress(0);
     try {
       const src = await openPdfFile(file, setProgress, abortController.signal);
-      const id = createDocument(file.name, [src]);
+      const id = await createDocument(file.name, [src]);
       navigate(`/editor/${id}${query}`);
     } catch (error) {
       if (error?.name !== 'AbortError') toast({ variant: 'destructive', title: 'Couldn’t open file', description: friendlyError(error) });

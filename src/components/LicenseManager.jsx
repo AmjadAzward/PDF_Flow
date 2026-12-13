@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 
 const date = value => new Date(value).toLocaleString();
 
-export default function LicenseManager() {
+export default function LicenseManager({ onChange }) {
   const [rows, setRows] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -31,6 +31,7 @@ export default function LicenseManager() {
         setRows(old => [data.license, ...old]);
         setHost('');
       } else setRows(old => old.map(row => row.id === data.license.id ? data.license : row));
+      if (action !== 'list') onChange();
       setEditing(null);
       setExpiry('');
     } catch (err) {

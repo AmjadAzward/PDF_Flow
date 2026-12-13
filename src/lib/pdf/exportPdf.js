@@ -15,6 +15,10 @@ async function stampOverlay(out, pdfPage, page, base) {
 
 // Builds a brand-new PDF from the editor state: page order, rotations and overlays.
 export async function buildPdf(sources, pages, { signal, onProgress } = {}) {
+  if (pages.some(page => page.elements.some(el => el.redaction))) {
+    const { redactedExport } = await import('./redactedExport');
+    return redactedExport(sources, pages, { signal, onProgress });
+  }
   const out = await PDFDocument.create();
   const loaded = {};
   for (let pageNumber = 0; pageNumber < pages.length; pageNumber += 1) {

@@ -1,3 +1,4 @@
+import { hasSecondFactor } from '../_shared/assurance.ts';
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 
 const headers = {
@@ -53,6 +54,7 @@ export async function handle(req: Request, db: SupabaseClient) {
     const { data: profile } = await db.from('profiles').select('role,status').eq('id', user.id).single();
     if (profile?.role !== 'admin' || profile.status !== 'active') return reply({ error: 'Admin required' }, 403);
 
+    if (!hasSecondFactor(token, user.id)) return reply({ error: 'Admin verification required' }, 403);
     const licenses = db.from('deployment_licenses');
     if (body.action === 'list') {
       const { data, error } = await licenses.select(fields).order('created_at', { ascending: false });
@@ -72,7 +74,7 @@ export async function handle(req: Request, db: SupabaseClient) {
         if (error) throw error;
         return reply({ license: data, key });
       }
-      const { data, error } = await licenses.update({ expires_at })
+      const { data, error } = await licenses.update({ expires_at, changed_by: user.id })
         .eq('id', body.id).neq('status', 'revoked').select(fields).maybeSingle();
       if (error) throw error;
       return data ? reply({ license: data }) : deny();
@@ -80,7 +82,7 @@ export async function handle(req: Request, db: SupabaseClient) {
     const status = body.action === 'pause' ? 'paused' : body.action === 'activate' ? 'active'
       : body.action === 'revoke' ? 'revoked' : null;
     if (!status) return reply({ error: 'Unknown action' }, 400);
-    const { data, error } = await licenses.update({ status })
+    const { data, error } = await licenses.update({ status, changed_by: user.id })
       .eq('id', body.id).neq('status', 'revoked').select(fields).maybeSingle();
     if (error) throw error;
     return data ? reply({ license: data }) : deny();

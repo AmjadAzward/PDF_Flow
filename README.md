@@ -28,6 +28,10 @@
 > [!IMPORTANT]
 > Drafts are stored in IndexedDB. Anyone using the same browser profile can reopen guest drafts. Delete them after working on a shared device. Drafts expire after seven days of inactivity and are cleaned up when accessed or listed. Download a copy to keep your work.
 
+Turn on **Private mode** before opening a sensitive PDF to skip local draft storage for this tab. Signed-in drafts are separated by account. Older unassigned drafts are hidden and remain in browser storage until site data is cleared.
+
+Use the Redact tool to permanently mask content in new image-only exports. Redraw old cover boxes and check the output before sharing. A draft retains the original content. See the [privacy notice](public/privacy.html) and [recovery guide](RECOVERY.md).
+
 ## Quick start
 
 Use Node.js 22 and npm. The public workspace runs without Supabase credentials.
@@ -111,7 +115,7 @@ Previously issued Ed25519 certificates use `npm run build:offline` with the orig
 
 ## Administration
 
-Only account pages require sign-in. Existing users can still sign in at `/login` to access their profile and previous local drafts. Administrators can manage accounts, roles, expiration dates, passwords and device access at `/admin`. Account restrictions apply to signed-in features. Visitors retain access to the PDF tools.
+Administrators must enroll an authenticator app at `/admin` and verify a six-digit code. The admin functions and profile policies require a verified second factor. Only account pages require sign-in. Existing users can still sign in at `/login` to access their profile and account-specific local drafts. Administrators can manage accounts, roles, expiration dates, passwords and device access at `/admin`. Account restrictions apply to signed-in features. Visitors retain access to the PDF tools.
 
 For a new installation with administration enabled, follow these steps.
 

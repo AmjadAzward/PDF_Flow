@@ -25,7 +25,7 @@ export default function TopBar({ name, draftStatus, history, zoom, onUploadNew, 
       </div>
       <div className="ml-auto flex shrink-0 items-center gap-0.5">
         <span className="mr-1 hidden text-xs text-muted-foreground sm:inline" role="status" aria-live="polite">
-          {draftStatus === 'saving' ? 'Saving draft…' : draftStatus === 'error' ? 'Draft not saved' : 'Draft saved'}
+          {draftStatus === 'private' ? 'Private · not saved' : draftStatus === 'saving' ? 'Saving draft…' : draftStatus === 'error' ? 'Draft not saved' : 'Draft saved'}
         </span>
         <IconButton label="Upload new PDF" icon={Upload} onClick={onUploadNew} className="hidden sm:inline-flex" />
         <Divider className="hidden sm:block" />

@@ -19,7 +19,7 @@ export default function PropertiesPanel({ editor }) {
   if (!el && !toolDefaults) return <PanelEmptyState page={currentPage} index={currentIndex} total={pages.length} />;
 
   const values = el || toolDefaults;
-  const type = el ? el.type : tool;
+  const type = el?.redaction ? 'redact' : el ? el.type : tool;
   const Panel = PANELS[type];
   const onChange = el
     ? (patch, transient) => actions.update(el.id, patch, { transient })
@@ -36,7 +36,7 @@ export default function PropertiesPanel({ editor }) {
       </div>
       <div className="scrollbar-thin flex-1 space-y-6 overflow-y-auto px-5 py-5">
         {Panel && <Panel values={values} onChange={onChange} onCommit={onCommit} />}
-        {'opacity' in values && (
+        {type !== 'redact' && 'opacity' in values && (
           <SliderField label="Opacity" value={Math.round(values.opacity * 100)} min={5} max={100} format={(v) => `${v}%`} onChange={(v) => onChange({ opacity: v / 100 }, true)} onCommit={onCommit} />
         )}
         {el && (

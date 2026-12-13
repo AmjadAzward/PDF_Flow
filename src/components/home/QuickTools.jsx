@@ -68,7 +68,7 @@ export default function QuickTools({ onPick }) {
         { label: 'Scan to PDF', desc: 'Capture pages with your camera', icon: Camera, pro: true, run: () => navigate('/scan-to-pdf') },
         { label: 'PDF to CSV', desc: 'Export text for spreadsheets', icon: FileSpreadsheet, pro: true, run: () => navigate('/tools/pdf-to-csv') },
         { label: 'Privacy Sanitizer', desc: 'Remove identifying document data', icon: ShieldCheck, pro: true, run: () => navigate('/tools/sanitize') },
-        { label: 'Search & Redact', desc: 'Permanently hide matching text', icon: ShieldAlert, pro: true, run: () => navigate('/tools/smart-redact') },
+        { label: 'Search & Redact', desc: 'Find and cover searchable text', icon: ShieldAlert, pro: true, run: () => navigate('/tools/smart-redact') },
         { label: 'Archive-ready PDF', desc: 'Normalize PDF with a report', icon: Archive, pro: true, run: () => navigate('/tools/pdf-a') },
         { label: 'Compare PDFs', desc: 'Find page-level text differences', icon: Scale, pro: true, run: () => navigate('/tools/compare') },
         { label: 'Repair PDF', desc: 'Rebuild a damaged file', icon: Wrench, pro: true, run: () => navigate('/tools/repair') },

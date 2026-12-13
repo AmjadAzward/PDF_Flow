@@ -1,4 +1,5 @@
 import React from 'react';
+import AdminMfa from './AdminMfa';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '@/lib/AuthContext';
 import { accountAccessError } from '@/lib/accountAccess';
@@ -18,5 +19,5 @@ export default function AccessGate() {
 export function AdminGate() {
   const { isAuthenticated, isLoadingAuth, isAdmin } = useAuth();
   if (isLoadingAuth) return <div className="min-h-screen grid place-items-center">Loading…</div>;
-  return isAuthenticated && isAdmin ? <Outlet /> : <Navigate to="/" replace />;
+  return isAuthenticated && isAdmin ? <AdminMfa /> : <Navigate to="/" replace />;
 }

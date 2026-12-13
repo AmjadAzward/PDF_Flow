@@ -4,7 +4,7 @@ import useDocumentLoader from './useDocumentLoader';
 import * as P from '@/lib/pdf/pageOps';
 import * as E from '@/lib/pdf/elementOps';
 import { createImage, cloneElement, DEFAULT_TOOL_SETTINGS } from '@/lib/pdf/elements';
-import { saveDocumentDraft } from '@/lib/pdf/documentStore';
+import { privateMode, saveDocumentDraft } from '@/lib/pdf/documentStore';
 
 export default function usePDFEditor(docId) {
   const loader = useDocumentLoader(docId);
@@ -129,7 +129,7 @@ export default function usePDFEditor(docId) {
     tool,
     setTool,
     toolSettings,
-    draftStatus,
+    draftStatus: privateMode() ? 'private' : draftStatus,
     recovered: loader.recovered,
     setToolSettings,
     history: { undo: history.undo, redo: history.redo, canUndo: history.canUndo, canRedo: history.canRedo },

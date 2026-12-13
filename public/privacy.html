@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy and document handling | PDF Flow</title>
+<style>
+body{max-width:44rem;margin:3rem auto;padding:0 1.3rem 3rem;font:1.08rem/1.65 system-ui;color:#182441;background:#fafbff}
+a{color:#4630be}h1,h2{line-height:1.25}h2{font-size:1.3rem;margin-top:2rem}aside{background:#eeeaff;border-left:4px solid #513aca;padding:1rem}small{color:#485576}
+</style>
+</head>
+<body>
+<main>
+<a href="/">Back to PDF Flow</a>
+<h1>Privacy and document handling</h1>
+<small>Updated December 13, 2026</small>
+<p>PDF Flow processes documents in your browser. The PDF tools do not send your document contents to our account or license servers. You can use the public tools without an account.</p>
+<aside>On a shared device, choose <strong>Private mode</strong> on the home page before opening a file. Download your work before you close or refresh the tab.</aside>
+<h2>Where drafts go</h2>
+<p>By default, the editor saves the original file and edits in this browser’s IndexedDB storage. Anyone using the same browser profile can open guest drafts. Signed-in drafts are grouped by account. These groups are not encrypted vaults. People with access to the browser’s local data may be able to read them.</p>
+<p>Drafts expire after seven days from the last save. Cleanup happens when you list or open drafts. Data can remain on disk longer. Use <a href="/drafts">Recent drafts</a> to delete files. Clearing site data removes all local drafts, including older drafts without an account identifier.</p>
+<p>Private mode disables editor draft storage for this tab. It does not remove earlier drafts, downloads, browser history, caches or network logs. We use browser storage for your theme, tab preferences, device identifier and signed-in session.</p>
+<h2>Sharing a redacted PDF</h2>
+<p>New manual Redact boxes are burned into image-only exports. Ordinary shapes, highlights and older cover boxes may leave text underneath. Redraw older boxes with Redact. Search &amp; Redact can miss scans, unusual fonts or complex layouts. Check every page before sharing. Your original file and draft still contain the original information.</p>
+<h2>Network requests</h2>
+<p>Vercel serves this site. Your browser may fetch software and language files for OCR from external providers such as jsDelivr and Project Naptha. These services receive network information including your IP address. Scanning uses the camera only with browser permission.</p>
+<p>Supabase hosts account and license services. When you use an account, we process your email, profile and contact details, access dates and authentication data. Security records can include IP addresses, login attempts, timestamps, device and browser details, and administrator actions. Authorized administrators use these records to manage access and investigate problems.</p>
+<p>Managed installations check their public certificate ID and hostname with the issuer at startup. The issuer stores the hostname, a hash of the build key, license status, expiry and build activity. The public edition does not require this check.</p>
+<h2>Retention and requests</h2>
+<p>Account, audit and license records remain until the operator removes them. Copies may remain in backups. Contact your site administrator privately for access, correction or deletion requests. Never post personal details, keys or PDFs in a public issue. Independent installations can have different operators and policies.</p>
+</main>
+</body>
+</html>

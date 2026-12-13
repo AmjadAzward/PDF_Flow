@@ -141,17 +141,57 @@ export async function runAdvancedTool(id, files, options = {}) {
 
   if (id === 'smart-redact') {
     if (!options.term?.trim()) throw new Error('Enter text to redact.');
-    const source = await loadPdfJs(bytes); const output = await PDFDocument.create(); const needle = options.term.trim().toLowerCase();
-    for (let number = 1; number <= source.numPages; number += 1) {
-      const page = await source.getPage(number); const viewport = page.getViewport({ scale: 1.5 });
-      const canvas = document.createElement('canvas'); canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
-      const context = canvas.getContext('2d', { alpha: false }); await page.render({ canvasContext: context, viewport }).promise;
-      const content = await page.getTextContent(); context.fillStyle = '#000';
-      content.items.forEach((item) => { if (!item.str.toLowerCase().includes(needle)) return; const tx = pdfjsLib.Util.transform(viewport.transform, item.transform); const h = Math.max(8, Math.hypot(tx[2], tx[3])); const w = Math.max(12, item.width * viewport.scale); context.fillRect(tx[4] - 2, tx[5] - h - 2, w + 4, h + 4); });
-      const image = await output.embedJpg(canvas.toDataURL('image/jpeg', 0.94)); const outPage = output.addPage([viewport.width, viewport.height]); outPage.drawImage(image, { x: 0, y: 0, width: viewport.width, height: viewport.height });
-      page.cleanup();
+    const source = await loadPdfJs(bytes);
+    const output = await PDFDocument.create();
+    const normalize = value => value.normalize('NFKC').toLowerCase().replace(/\s/g, '');
+    const needle = normalize(options.term);
+    if (!needle) throw new Error('Enter searchable text.');
+    let matches = 0;
+    try {
+      for (let number = 1; number <= source.numPages; number++) {
+        const page = await source.getPage(number);
+        const viewport = page.getViewport({ scale: 1.5 });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        const context = canvas.getContext('2d', { alpha: false });
+        await page.render({ canvasContext: context, viewport }).promise;
+        const content = await page.getTextContent();
+        let text = '';
+        const spans = [];
+        for (const item of content.items) {
+          if (!item.str) continue;
+          const start = text.length;
+          text += normalize(item.str);
+          spans.push({ item, start, end: text.length });
+        }
+        const covered = new Set();
+        let cursor = 0;
+        for (let at = text.indexOf(needle); at >= 0; at = text.indexOf(needle, at + 1)) {
+          while (cursor < spans.length && spans[cursor].end <= at) cursor++;
+          for (let i = cursor; i < spans.length && spans[i].start < at + needle.length; i++) covered.add(spans[i].item);
+        }
+        for (const item of covered) {
+          const [a, b, c, d, x, y] = pdfjsLib.Util.transform(viewport.transform, item.transform);
+          const height = Math.max(8, Math.hypot(c, d));
+          context.save();
+          context.translate(x, y);
+          context.rotate(Math.atan2(b, a));
+          context.fillStyle = '#000';
+          context.fillRect(-3, -height * 1.25 - 2, Math.max(8, item.width * viewport.scale) + 6, height * 1.75 + 4);
+          context.restore();
+          matches++;
+        }
+        const image = await output.embedPng(canvas.toDataURL('image/png'));
+        const size = page.getViewport({ scale: 1 });
+        output.addPage([size.width, size.height]).drawImage(image, { width: size.width, height: size.height });
+        page.cleanup();
+      }
+      if (!matches) throw new Error('No searchable matches. Use the manual Redact tool for scanned text.');
+      return { data: await output.save(), name: `${base}-redacted.pdf` };
+    } finally {
+      await source.destroy();
     }
-    await source.destroy(); return { data: await output.save(), name: `${base}-redacted.pdf` };
   }
 
   if (['pdf-to-text', 'pdf-to-word'].includes(id)) {

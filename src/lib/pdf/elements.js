@@ -77,14 +77,12 @@ export function createDrawing(points, s) {
   };
 }
 
-// Redactions are opaque rectangles drawn over content. (The covered text stays
-// in the underlying PDF — this is a visual cover, not secure content removal.)
 export function createRedaction(a, b, s) {
   const r = rectFrom(a, b);
   if (r.w < 4 || r.h < 4) return null;
   return {
     id: uid(), type: 'shape', shape: 'rect', ...r,
-    fill: s.fill, stroke: 'transparent', strokeWidth: 0, opacity: s.opacity ?? 1, rotation: 0,
+    redaction: true, fill: s.fill, stroke: 'transparent', strokeWidth: 0, opacity: 1, rotation: 0,
   };
 }
 

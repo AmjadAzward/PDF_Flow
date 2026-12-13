@@ -11,8 +11,24 @@ async function login(page, email, password) {
   await page.getByRole('button', { name: 'Log in' }).click();
 }
 
-test('admin can inspect creation, edit, password reset and device controls without mutating data', async ({ page }) => {
+test('password sign-in alone cannot open administration', async ({ page }) => {
   await login(page, adminEmail, adminPassword);
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.getByRole('heading', { name: 'Admin verification' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'User management' })).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Admin verification' })).toBeVisible();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL(/\/login$/);
+});
+
+test('admin can inspect creation, edit, password reset and device controls without mutating data', async ({ page }) => {
+  test.skip(!process.env.E2E_VERIFIED_SESSION, 'Requires a verified non-production test session.');
+  await page.addInitScript(session => {
+    if (location.origin !== "http://127.0.0.1:4173" || location.pathname !== "/admin") return;
+    for (const [key, value] of Object.entries(session)) sessionStorage.setItem(key, value);
+  }, JSON.parse(process.env.E2E_VERIFIED_SESSION));
+  await page.goto('/admin');
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole('heading', { name: 'User management' })).toBeVisible();
   await page.reload();
@@ -31,7 +47,12 @@ test('admin can inspect creation, edit, password reset and device controls witho
 });
 
 test('logout confirmation ends the session in one action', async ({ page }) => {
-  await login(page, adminEmail, adminPassword);
+  test.skip(!process.env.E2E_VERIFIED_SESSION, 'Requires a verified non-production test session.');
+  await page.addInitScript(session => {
+    if (location.origin !== "http://127.0.0.1:4173" || location.pathname !== "/admin") return;
+    for (const [key, value] of Object.entries(session)) sessionStorage.setItem(key, value);
+  }, JSON.parse(process.env.E2E_VERIFIED_SESSION));
+  await page.goto('/admin');
   await page.getByRole('button', { name: 'My profile' }).click();
   await page.getByRole('menuitem', { name: 'Log out' }).click();
   await page.getByRole('button', { name: 'Log out' }).last().click();

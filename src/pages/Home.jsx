@@ -1,6 +1,7 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { privateMode } from '@/lib/pdf/documentStore';
 import SiteHeader from '@/components/common/SiteHeader';
 import ProcessingModal from '@/components/common/ProcessingModal';
 import HomeHero from '@/components/home/HomeHero';
@@ -10,6 +11,7 @@ import usePDFUpload from '@/hooks/usePDFUpload';
 import LargeFileDialog from '@/components/common/LargeFileDialog';
 
 export default function Home() {
+  const [isPrivate, setPrivate] = useState(privateMode);
   const location = useLocation();
   const uploader = usePDFUpload();
   const { upload, progress } = uploader;
@@ -38,6 +40,16 @@ export default function Home() {
           className="mx-auto mt-12 max-w-2xl"
         >
           <PDFUploader title="Drop your PDF here" subtitle="or click to browse your files" onFiles={([f]) => upload(f, { query: selectedQuery })} />
+          <label className="mt-4 flex items-center justify-center gap-2 text-sm">
+            <input type="checkbox" checked={isPrivate} onChange={event => {
+              sessionStorage.setItem('pdf-flow-private', event.target.checked ? '1' : '0');
+              setPrivate(event.target.checked);
+            }} />
+            Private mode for this tab
+          </label>
+          <p className="mt-1 text-center text-xs text-muted-foreground">
+            {isPrivate ? 'No draft storage. Download before refreshing or closing this tab.' : 'Drafts stay in this browser. Use private mode on shared devices.'}
+          </p>
         </motion.div>
         <QuickTools onPick={pick} />
         </div>
