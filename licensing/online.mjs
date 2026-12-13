@@ -1,5 +1,5 @@
 // This is the issuer's public endpoint, independent of a customer's own Supabase account.
-export const registry = 'https://brkffkcfyukenwerfiqx.supabase.co/functions/v1/deployment-licenses';
+export const registry = 'https://mgutelxpvsetmfzrsqhh.supabase.co/functions/v1/deployment-licenses';
 
 export async function authorize(host, key, request = fetch) {
   if (!host || !/^pdf_[a-f0-9]{64}$/.test(key || '')) {
