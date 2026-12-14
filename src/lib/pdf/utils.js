@@ -10,9 +10,21 @@ export function formatBytes(bytes) {
   return `${(bytes / 1024 ** i).toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
 }
 
+// Characters that Windows, macOS or Linux reject in file names, plus control characters.
+// Everything else, including accented letters and non-Latin scripts, is kept.
+const UNSAFE_FILE_NAME_CHARS = /[\\/:*?"<>|\u0000-\u001f\u007f]+/g;
+const EDGE_DOTS_AND_SPACES = /^[\s.]+|[\s.]+$/g;
+
 export function sanitizeFileName(name, fallback = 'document') {
-  const base = (name || fallback).replace(/\.pdf$/i, '').replace(/[^\w\- ]+/g, '').trim();
-  return (base || fallback).slice(0, 80);
+  const cleaned = (name || '')
+    .normalize('NFC')
+    .replace(/\.pdf$/i, '')
+    .replace(UNSAFE_FILE_NAME_CHARS, '')
+    .replace(/\s+/g, ' ')
+    .replace(EDGE_DOTS_AND_SPACES, '');
+  // Limit by code points so a character outside the BMP is never cut in half.
+  const limited = Array.from(cleaned).slice(0, 80).join('').replace(EDGE_DOTS_AND_SPACES, '');
+  return limited || fallback;
 }
 
 export function downloadBytes(bytes, fileName, mime = 'application/pdf') {

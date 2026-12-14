@@ -178,6 +178,7 @@ Create a focused branch from `main`. Use generated or anonymized PDFs for tests.
 npm audit --omit=dev --audit-level=high
 npm run lint
 npm run typecheck
+npm run test:unit
 npm run test:license
 npm run build
 npx playwright install chromium

@@ -24,6 +24,8 @@ jobs:
         run: npm ci
       - name: Check production dependency vulnerabilities
         run: npm audit --omit=dev --audit-level=high
+      - name: Unit tests
+        run: npm run test:unit
       - name: Verify deployment certificates
         run: npm run test:license
       - name: Lint
