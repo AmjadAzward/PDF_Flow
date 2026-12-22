@@ -56,6 +56,6 @@ export async function redactedExport(sources, pages, { signal, onProgress }) {
     onProgress?.(100);
     return bytes;
   } finally {
-    await Promise.all([...docs.values()].map(doc => doc.destroy()));
+    await Promise.all([...docs.values()].map(doc => doc.loadingTask.destroy()));
   }
 }

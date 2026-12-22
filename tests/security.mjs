@@ -58,7 +58,7 @@ try {
         visible: pixels.some((value, i) => i % 4 === 0 && value < 80),
         titleRemoved: (await doc.getMetadata()).info.Title !== 'Original secret title',
       });
-      await doc.destroy();
+      await doc.loadingTask.destroy();
     }
     window.testUser = 'alice';
     const id = await store.createDocument('confidential.pdf', [source]);
