@@ -3,6 +3,7 @@ import { jsPDF } from 'jspdf';
 import { createWorker } from 'tesseract.js';
 import { createZip } from '@/lib/pdf/zip';
 import { loadPdfJs, pdfjsLib } from '@/lib/pdf/pdfjs';
+import { sanitizePdf } from '@/lib/pdf/sanitizePdf';
 
 async function renderPages(bytes, transform) {
   const source = await loadPdfJs(bytes);
@@ -69,11 +70,8 @@ async function searchableOcr(bytes) {
 
 async function cleanPdf(input, settings = {}) {
   const pdf = await PDFDocument.load(input, { ignoreEncryption: settings.repair });
-  if (settings.sanitize) {
-    pdf.setTitle(''); pdf.setAuthor(''); pdf.setSubject(''); pdf.setKeywords([]);
-    pdf.setProducer('PdfFlow'); pdf.setCreator('PdfFlow');
-  }
   if (settings.flatten) { try { pdf.getForm().flatten(); } catch { /* no form */ } }
+  if (settings.sanitize) sanitizePdf(pdf);
   return pdf.save({ useObjectStreams: true });
 }
 
@@ -253,8 +251,8 @@ export async function runAdvancedTool(id, files, options = {}) {
     form.getFields().forEach((field) => { if (typeof field.setText === 'function') field.setText(options.value || ''); });
     form.updateFieldAppearances();
   } else if (id === 'sanitize') {
-    pdf.setTitle(''); pdf.setAuthor(''); pdf.setSubject(''); pdf.setKeywords([]); pdf.setCreator('PdfFlow'); pdf.setProducer('PdfFlow');
     try { pdf.getForm().flatten(); } catch { /* no form fields */ }
+    sanitizePdf(pdf);
   } else if (id === 'pdf-a') {
     pdf.setProducer('PdfFlow archive-ready export'); pdf.setCreator('PdfFlow');
     pdf.setKeywords(['archive-ready', 'PdfFlow']);

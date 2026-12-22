@@ -10,7 +10,7 @@
     "build:offline": "node licensing/offline-build.mjs",
     "build:licensed": "node licensing/build.mjs",
     "license:issue": "node licensing/issue.mjs",
-    "test:unit": "node --test src/lib/pdf/utils.test.mjs",
+    "test:unit": "node --test src/lib/pdf/utils.test.mjs src/lib/pdf/sanitizePdf.test.mjs",
     "test:license": "node --experimental-strip-types --test licensing/license.test.mjs licensing/online.test.mjs",
     "lint": "eslint . --quiet",
     "lint:fix": "eslint . --fix",
