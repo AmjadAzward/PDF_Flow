@@ -30,7 +30,7 @@ const definitions = {
   'searchable-ocr': { title: 'Searchable PDF OCR', description: 'Recognize scanned text and add a searchable text layer locally.', icon: ScanText },
   'pdf-to-csv': { title: 'PDF to CSV', description: 'Extract readable page text into a spreadsheet-friendly CSV file.', icon: FileSpreadsheet },
   'pdf-a': { title: 'Archive-ready PDF', description: 'Normalize metadata and produce an archive compatibility report.', icon: Archive },
-  sanitize: { title: 'Privacy Sanitizer', description: 'Remove identifying metadata and flatten interactive form data.', icon: ShieldCheck },
+  sanitize: { title: 'Privacy Sanitizer', description: 'Remove metadata, attachments, comments and scripts, and flatten form fields.', icon: ShieldCheck },
   'smart-redact': { title: 'Search & Redact', description: 'Cover searchable text and export image-only pages. Scans and unusual layouts can be missed. Review every page before sharing.', icon: FileSearch, option: 'term' },
   batch: { title: 'Batch Processing', description: 'Sanitize, flatten or repair multiple PDFs and download one ZIP.', icon: ListChecks, multiple: true, batch: true, option: 'batch' },
   workflow: { title: 'Workflow Builder', description: 'Run a reusable local clean-up workflow across multiple PDFs.', icon: Workflow, multiple: true, batch: true, option: 'workflow' },
