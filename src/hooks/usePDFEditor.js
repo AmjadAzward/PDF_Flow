@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import useUndoRedo from './useUndoRedo';
 import useDocumentLoader from './useDocumentLoader';
 import * as P from '@/lib/pdf/pageOps';
@@ -25,16 +25,26 @@ export default function usePDFEditor(docId) {
     setSelectedPageId(initialPages[0]?.id ?? null);
   }, [initialPages, reset]);
 
+  const pendingSave = useRef(null);
+
   useEffect(() => {
     if (loader.status !== 'ready' || !pages.length) return undefined;
     setDraftStatus('saving');
+    const save = () => {
+      pendingSave.current = null;
+      return saveDocumentDraft(docId, pages, loader.sources);
+    };
+    pendingSave.current = save;
     const timer = window.setTimeout(() => {
-      saveDocumentDraft(docId, pages, loader.sources)
+      save()
         .then(() => setDraftStatus('saved'))
         .catch(() => setDraftStatus('error'));
     }, 700);
     return () => window.clearTimeout(timer);
   }, [docId, loader.status, loader.sources, pages]);
+
+  // Leaving the editor right after an edit must not drop that edit.
+  useEffect(() => () => { pendingSave.current?.().catch(() => {}); }, []);
 
   const currentIndex = Math.max(0, pages.findIndex((p) => p.id === selectedPageId));
   const currentPage = pages[currentIndex] || null;

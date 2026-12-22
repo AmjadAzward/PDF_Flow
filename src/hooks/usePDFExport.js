@@ -27,6 +27,6 @@ export default function usePDFExport(sources, name) {
     message, progress, cancel: () => controllerRef.current?.abort(),
     download: async (pages) => { const bytes = await build(pages, 'Generating edited PDF…'); if (bytes) downloadBytes(bytes, `${base}-edited.pdf`); },
     extract: async (page, number) => { const bytes = await build([page], 'Extracting page…'); if (bytes) downloadBytes(bytes, `${base}-page-${number}.pdf`); },
-    preview: async (pages) => { const bytes = await build(pages, 'Preparing preview…'); return bytes ? URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })) : null; },
+    preview: (pages) => build(pages, 'Preparing preview…'),
   };
 }

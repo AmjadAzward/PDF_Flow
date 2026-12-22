@@ -1,5 +1,6 @@
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { hexToRgb } from './utils';
+import { createYielder } from './yieldToBrowser';
 
 // Adds a page number to every page of a PDF, entirely in the browser via pdf-lib.
 // `opts`:
@@ -38,6 +39,7 @@ export async function addPageNumbers(bytes, opts, onProgress) {
   const color = hexToRgb(opts.color || '#4b5563');
   const pos = POSITIONS[opts.position] || POSITIONS['bottom-center'];
 
+  const yieldToBrowser = createYielder();
   for (let i = 0; i < total; i++) {
     const page = pages[i];
     const { width, height } = page.getSize();
@@ -52,6 +54,7 @@ export async function addPageNumbers(bytes, opts, onProgress) {
     const y = pos.side === 'bottom' ? margin : height - size - margin;
     page.drawText(label, { x, y, size, font, color });
     onProgress?.((i + 1) / total);
+    await yieldToBrowser();
   }
 
   return new Uint8Array(await doc.save({ useObjectStreams: true }));

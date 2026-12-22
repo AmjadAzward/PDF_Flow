@@ -1,6 +1,6 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { Eye, FileText, PanelLeft, Redo2, SlidersHorizontal, Undo2, Upload } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { ArrowLeft, Eye, FileText, PanelLeft, Redo2, SlidersHorizontal, Undo2, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import IconButton from '@/components/common/IconButton';
 import Logo from '@/components/common/Logo';
@@ -12,10 +12,15 @@ import { cn } from '@/lib/utils';
 const Divider = ({ className }) => <div className={cn('mx-1 h-5 w-px bg-border', className)} />;
 
 export default function TopBar({ name, draftStatus, history, zoom, onUploadNew, onPreview, onDownload, onOpenPages, onOpenProps }) {
+  const back = useLocation().state?.from === 'drafts' ? { to: '/drafts', label: 'Back to drafts' } : { to: '/', label: 'Back to home' };
   return (
     <header className="flex h-14 shrink-0 items-center gap-1.5 border-b bg-card px-2 sm:px-3">
       <IconButton label="Pages" icon={PanelLeft} onClick={onOpenPages} className="md:hidden" />
-      <Link to="/" aria-label="Back to home" className="shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <Link to={back.to} aria-label={back.label} title={back.label} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <ArrowLeft className="h-[18px] w-[18px]" strokeWidth={1.75} />
+        <span className="hidden sm:inline">Back</span>
+      </Link>
+      <Link to="/" aria-label="PdfFlow home" className="shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <Logo compact />
       </Link>
       <Divider className="hidden sm:block" />

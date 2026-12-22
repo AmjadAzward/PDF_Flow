@@ -1,5 +1,6 @@
 import { PDFDocument, StandardFonts, rgb, degrees } from 'pdf-lib';
 import { hexToRgb } from './utils';
+import { createYielder } from './yieldToBrowser';
 
 // Applies a text or image (logo) watermark to every page of a PDF, entirely
 // in the browser via pdf-lib. Coordinates use pdf-lib's bottom-left origin.
@@ -41,6 +42,7 @@ export async function watermarkPdf(bytes, opts, onProgress) {
   const doc = await PDFDocument.load(bytes);
   const pages = doc.getPages();
   const total = pages.length;
+  const yieldToBrowser = createYielder();
   const opacity = Math.min(Math.max(opts.opacity ?? 0.3, 0), 1);
 
   if (opts.type === 'image' && opts.imageBytes) {
@@ -63,6 +65,7 @@ export async function watermarkPdf(bytes, opts, onProgress) {
       }
       page.drawImage(img, { x, y, width: iw, height: ih, opacity });
       onProgress?.((i + 1) / total);
+      await yieldToBrowser();
     }
   } else {
     const font = await doc.embedFont(StandardFonts.HelveticaBold);
@@ -93,6 +96,7 @@ export async function watermarkPdf(bytes, opts, onProgress) {
         page.drawText(text, { x: p.x, y: p.y, size, font, color, opacity });
       }
       onProgress?.((i + 1) / total);
+      await yieldToBrowser();
     }
   }
 

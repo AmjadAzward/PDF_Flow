@@ -41,3 +41,27 @@ test('limits length to 80 characters without splitting a character', () => {
   assert.equal(Array.from(emoji).length, 80);
   assert.equal(emoji, '📄'.repeat(80));
 });
+
+test('copied pages share their images, while repeated pages stay independent', async () => {
+  const { PDFDocument } = await import('pdf-lib');
+  const { createPageCopier } = await import('./pageCopier.js');
+  const pixel = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  const source = await PDFDocument.create();
+  const image = await source.embedPng(pixel);
+  for (let i = 0; i < 5; i += 1) source.addPage([100, 100]).drawImage(image);
+  const loaded = await PDFDocument.load(await source.save());
+  const images = (doc) => doc.context.enumerateIndirectObjects()
+    .filter(([, object]) => object.dict?.toString().includes('/Subtype /Image')).length;
+
+  const output = await PDFDocument.create();
+  const copyPage = createPageCopier(loaded, output);
+  for (let i = 0; i < 5; i += 1) output.addPage(copyPage(i));
+  assert.equal(images(output), images(loaded));
+
+  const repeat = output.addPage(copyPage(0));
+  repeat.drawRectangle({ x: 1, y: 1, width: 5, height: 5 });
+  const saved = await PDFDocument.load(await output.save());
+  assert.equal(saved.getPageCount(), 6);
+  const streams = (index) => saved.getPage(index).node.Contents().size?.() ?? 1;
+  assert.ok(streams(5) > streams(0));
+});
