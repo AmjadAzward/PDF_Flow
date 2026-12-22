@@ -17,6 +17,7 @@ export default function EditorStatus({ status, message }) {
       <div className="grid h-[100dvh] place-items-center bg-canvas">
         <div className="flex flex-col items-center gap-3 text-sm text-muted-foreground">
           <Loader2 className="h-6 w-6 animate-spin text-primary" /> Opening your PDF…
+          <Button asChild variant="outline" size="sm" className="mt-2 rounded-lg"><Link to="/">Back to home</Link></Button>
         </div>
       </div>
     );

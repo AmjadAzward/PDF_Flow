@@ -1,5 +1,7 @@
 import { PDFDocument } from 'pdf-lib';
 import { pdfjsLib } from './pdfjs';
+import { createPageCopier } from './pageCopier';
+import { createYielder } from './yieldToBrowser';
 
 // Client-side PDF compression. Two strategies:
 //  - repack: lossless re-save with object streams. Cheap, keeps vectors/text,
@@ -17,11 +19,18 @@ const LEVELS = {
   strong: { dpi: 96, quality: 0.45 },
 };
 
-async function repack(bytes) {
+async function repack(bytes, onProgress, signal) {
   const doc = await PDFDocument.load(bytes);
   const out = await PDFDocument.create();
-  const pages = await out.copyPages(doc, doc.getPageIndices());
-  pages.forEach((p) => out.addPage(p));
+  const total = doc.getPageCount();
+  const copyPage = createPageCopier(doc, out);
+  const yieldToBrowser = createYielder();
+  for (let i = 0; i < total; i++) {
+    if (signal?.aborted) throw new DOMException('Operation cancelled', 'AbortError');
+    out.addPage(copyPage(i));
+    onProgress?.((i + 1) / total);
+    await yieldToBrowser();
+  }
   return new Uint8Array(await out.save({ useObjectStreams: true }));
 }
 
@@ -41,7 +50,7 @@ async function rasterize(bytes, { dpi, quality }, onProgress, signal) {
     const p = out.addPage([viewport.width, viewport.height]);
     p.drawImage(img, { x: 0, y: 0, width: viewport.width, height: viewport.height });
     page.cleanup();
-    onProgress?.(Math.round(((i + 1) / src.numPages) * 100));
+    onProgress?.((i + 1) / src.numPages);
   }
   await src.loadingTask.destroy();
   return new Uint8Array(await out.save({ useObjectStreams: true }));
@@ -50,13 +59,16 @@ async function rasterize(bytes, { dpi, quality }, onProgress, signal) {
 export async function compressPdf(bytes, level, onProgress, signal) {
   if (signal?.aborted) throw new DOMException('Operation cancelled', 'AbortError');
   const original = bytes.byteLength;
-  const light = await repack(bytes);
+  const lossless = level === 'light' || !LEVELS[level];
+  // Leave the last 5% for saving. Repacking is the quick first part of a rasterized run.
+  const repackShare = lossless ? 95 : 15;
+  const light = await repack(bytes, (p) => onProgress?.(Math.round(p * repackShare)), signal);
 
-  if (level === 'light' || !LEVELS[level]) {
+  if (lossless) {
     return finalize(light, original, 'light');
   }
 
-  const raster = await rasterize(bytes, LEVELS[level], onProgress, signal);
+  const raster = await rasterize(bytes, LEVELS[level], (p) => onProgress?.(Math.round(repackShare + p * (95 - repackShare))), signal);
 
   // Never hand back a file larger than the lossless repack.
   if (raster.byteLength < light.byteLength) {

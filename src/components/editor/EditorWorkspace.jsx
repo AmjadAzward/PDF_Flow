@@ -34,7 +34,7 @@ export default function EditorWorkspace({ docId }) {
   const [sigOpen, setSigOpen] = useState(() => new URLSearchParams(window.location.search).get('tool') === 'signature');
   const [wmOpen, setWmOpen] = useState(false);
   const [pnOpen, setPnOpen] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState(null);
+  const [previewBytes, setPreviewBytes] = useState(null);
   const [drawer, setDrawer] = useState(null);
   const uploadRef = useRef(null);
   const addPdfRef = useRef(null);
@@ -45,7 +45,7 @@ export default function EditorWorkspace({ docId }) {
   }, [editor.status, editor.setTool]);
 
   const download = () => exporter.download(pages);
-  const preview = async () => { const url = await exporter.preview(pages); if (url) setPreviewUrl(url); };
+  const preview = async () => { const bytes = await exporter.preview(pages); if (bytes) setPreviewBytes(bytes); };
   const addPdf = async (files) => {
     setBusy('Adding PDF…');
     try { await actions.addPdfFiles(files); } catch (e) {
@@ -159,7 +159,7 @@ export default function EditorWorkspace({ docId }) {
           if (existing.size) toast({ title: 'Existing page numbers kept', description: `${existing.size} ${existing.size === 1 ? 'page was' : 'pages were'} skipped to prevent duplicate numbers.` });
         }}
       />
-      <PreviewDialog url={previewUrl} onClose={() => setPreviewUrl(null)} onDownload={download} />
+      <PreviewDialog bytes={previewBytes} onClose={() => setPreviewBytes(null)} onDownload={download} />
       <ProcessingModal message={exporter.message || busy || (uploader.busy ? 'Opening PDF…' : null)} progress={exporter.progress ?? uploader.progress} onCancel={exporter.message ? exporter.cancel : uploader.busy ? uploader.cancel : undefined} />
       <LargeFileDialog file={uploader.warning} onCancel={uploader.dismissLargeFile} onContinue={uploader.continueLargeFile} />
 

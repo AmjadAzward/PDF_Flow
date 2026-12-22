@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import ThemeToggle from '@/components/common/ThemeToggle';
-import { Link, useNavigate } from 'react-router-dom';
-import { Files, LogOut, UserRound, Users } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Files, LogOut, UserRound, Users } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
 import {
   AlertDialog,
@@ -26,12 +26,14 @@ export default function SiteHeader() {
   const { isAdmin, isAuthenticated, logout } = useAuth();
   const [logoutOpen, setLogoutOpen] = useState(false);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const handleLogout = async () => {
     await logout();
     navigate('/login', { replace: true });
   };
   return (
     <>
+      {pathname !== '/' && <Link to="/" className="absolute left-5 top-5 z-40 inline-flex h-11 items-center gap-1.5 rounded-xl border bg-card px-3 text-sm font-medium shadow-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><ArrowLeft className="h-4 w-4" /> Home</Link>}
       <div className="absolute right-5 top-5 z-40 flex items-center gap-1 rounded-xl border border-primary bg-primary p-1 shadow-xl shadow-primary/25">
         {isAuthenticated ? <>
           <DropdownMenu>
