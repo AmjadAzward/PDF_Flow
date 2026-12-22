@@ -8,8 +8,18 @@ updates:
       time: "09:00"
       timezone: Asia/Colombo
     open-pull-requests-limit: 5
+    # Minor and patch updates are grouped. Major updates get their own PR, except
+    # packages that must move together. A dependency joins the first group it matches.
     groups:
+      react-major:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+        update-types: ["major"]
+      eslint-major:
+        patterns: ["eslint", "@eslint/js"]
+        update-types: ["major"]
       production-dependencies:
         dependency-type: production
+        update-types: ["minor", "patch"]
       development-dependencies:
         dependency-type: development
+        update-types: ["minor", "patch"]
