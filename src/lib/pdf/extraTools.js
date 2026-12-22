@@ -58,6 +58,6 @@ export async function protectPdf(bytes, password, onProgress) {
     onProgress?.(pageIndex / source.numPages);
   }
 
-  await source.destroy();
+  await source.loadingTask.destroy();
   return new Uint8Array(output.output('arraybuffer'));
 }

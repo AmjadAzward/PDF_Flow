@@ -34,7 +34,7 @@ export default function useDocumentLoader(docId) {
       });
     return () => {
       cancelled = true;
-      Object.values(docs).forEach((d) => d.destroy());
+      Object.values(docs).forEach((d) => d.loadingTask.destroy());
     };
   }, [docId]);
 

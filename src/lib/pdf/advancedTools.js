@@ -18,7 +18,7 @@ async function renderPages(bytes, transform) {
     images.push({ canvas, width: viewport.width, height: viewport.height });
     page.cleanup();
   }
-  await source.destroy();
+  await source.loadingTask.destroy();
   return images;
 }
 
@@ -45,7 +45,7 @@ async function extractText(bytes) {
     const content = await page.getTextContent();
     pages.push(content.items.map((item) => item.str).join(' '));
   }
-  await source.destroy();
+  await source.loadingTask.destroy();
   return pages;
 }
 
@@ -101,7 +101,7 @@ export async function runAdvancedTool(id, files, options = {}) {
       await page.render({ canvasContext: canvas.getContext('2d', { alpha: false }), viewport }).promise;
       images.push({ canvas, width: viewport.width, height: viewport.height });
     }
-    await source.destroy();
+    await source.loadingTask.destroy();
     return { data: await imagesAsPdf(images), name: `${base}-unlocked.pdf` };
   }
 
@@ -190,7 +190,7 @@ export async function runAdvancedTool(id, files, options = {}) {
       if (!matches) throw new Error('No searchable matches. Use the manual Redact tool for scanned text.');
       return { data: await output.save(), name: `${base}-redacted.pdf` };
     } finally {
-      await source.destroy();
+      await source.loadingTask.destroy();
     }
   }
 

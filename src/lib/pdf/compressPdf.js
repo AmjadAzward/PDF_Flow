@@ -29,7 +29,7 @@ async function rasterize(bytes, { dpi, quality }, onProgress, signal) {
   const src = await pdfjsLib.getDocument({ data: bytes.slice(0) }).promise;
   const out = await PDFDocument.create();
   for (let i = 0; i < src.numPages; i++) {
-    if (signal?.aborted) { await src.destroy(); throw new DOMException('Operation cancelled', 'AbortError'); }
+    if (signal?.aborted) { await src.loadingTask.destroy(); throw new DOMException('Operation cancelled', 'AbortError'); }
     const page = await src.getPage(i + 1);
     const viewport = page.getViewport({ scale: dpi / 72 });
     const canvas = document.createElement('canvas');
@@ -43,7 +43,7 @@ async function rasterize(bytes, { dpi, quality }, onProgress, signal) {
     page.cleanup();
     onProgress?.(Math.round(((i + 1) / src.numPages) * 100));
   }
-  await src.destroy();
+  await src.loadingTask.destroy();
   return new Uint8Array(await out.save({ useObjectStreams: true }));
 }
 
