@@ -89,7 +89,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.19.0",
     "@playwright/test": "^1.66.1",
-    "@types/node": "^22.13.5",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
