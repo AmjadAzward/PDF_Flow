@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import ThemeToggle from '@/components/common/ThemeToggle';
 import Logo from '@/components/common/Logo';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Files, LogOut, UserRound, Users } from 'lucide-react';
+import { Files, LogOut, UserRound, Users } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
 import {
   AlertDialog,
@@ -38,26 +38,9 @@ export default function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/65">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
-        <div className="flex items-center gap-3">
-          {isHome ? (
-            <Link to="/" className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="PDF Flow home">
-              <Logo />
-            </Link>
-          ) : (
-            <Link
-              to="/"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border/80 bg-card px-3 text-sm font-medium shadow-sm transition-all hover:border-primary/40 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <ArrowLeft className="h-4 w-4 text-muted-foreground" />
-              Home
-            </Link>
-          )}
-          {!isHome && (
-            <Link to="/" tabIndex={-1} aria-hidden="true" className="hidden rounded-lg sm:inline-flex">
-              <Logo compact />
-            </Link>
-          )}
-        </div>
+        <Link to="/" className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="PDF Flow home">
+          <Logo />
+        </Link>
 
         <nav aria-label="Primary navigation" className="flex items-center gap-1.5">
           {isHome && (

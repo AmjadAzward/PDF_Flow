@@ -42,7 +42,7 @@ test('a reopened draft leads back to the drafts list and then home', async ({ pa
   await page.getByRole('button', { name: 'Reopen' }).click();
   await page.getByRole('link', { name: 'Back to drafts' }).click();
   await expect(page).toHaveURL(/\/drafts$/);
-  await page.getByRole('link', { name: 'Home', exact: true }).click();
+  await page.getByRole('link', { name: 'PDF Flow home' }).click();
   await expect(page).toHaveURL(/\/$/);
 });
 
