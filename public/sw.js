@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pdfflow-shell-v1';
+const CACHE_NAME = 'pdfflow-shell-v2';
 const APP_SHELL = ['/', '/index.html', '/manifest.json', '/favicon.svg?v=3'];
 
 self.addEventListener('install', (event) => {

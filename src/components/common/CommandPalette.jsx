@@ -15,7 +15,7 @@ export default function CommandPalette() {
   const [drafts, setDrafts] = useState([]);
   const [favorites, setFavorites] = useState([]);
   const navigate = useNavigate();
-  const { theme, toggle } = useTheme();
+  const { dark, toggle } = useTheme();
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -77,8 +77,8 @@ export default function CommandPalette() {
             <span>Open recent drafts</span>
           </CommandItem>
           <CommandItem value="Toggle theme dark light mode" onSelect={() => { toggle(); setOpen(false); }}>
-            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            <span>Switch to {theme === 'dark' ? 'light' : 'dark'} mode</span>
+            {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            <span>Switch to {dark ? 'light' : 'dark'} mode</span>
           </CommandItem>
           <CommandItem value="Upload open pdf editor" onSelect={() => { setOpen(false); navigate('/#upload'); }}>
             <Search className="h-4 w-4" />
