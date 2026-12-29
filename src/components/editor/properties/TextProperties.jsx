@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlignCenter, AlignLeft, AlignRight, Bold, Italic, Underline } from 'lucide-react';
+import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Italic, Underline } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -47,7 +47,7 @@ export default function TextProperties({ values, onChange, onCommit }) {
         </Select>
         <FontSizeInput value={values.fontSize} onChange={(fontSize) => onChange({ fontSize })} />
       </div>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="space-y-2">
         <div className="flex gap-0.5 rounded-lg bg-muted p-0.5">
           <SegmentButton label="Bold" icon={Bold} active={values.bold} onClick={() => onChange({ bold: !values.bold, fontWeight: !values.bold ? 700 : 400 })} />
           <SegmentButton label="Italic" icon={Italic} active={values.italic} onClick={() => onChange({ italic: !values.italic })} />
@@ -57,6 +57,7 @@ export default function TextProperties({ values, onChange, onCommit }) {
           <SegmentButton label="Align left" icon={AlignLeft} active={(values.align || 'left') === 'left'} onClick={() => onChange({ align: 'left' })} />
           <SegmentButton label="Align center" icon={AlignCenter} active={values.align === 'center'} onClick={() => onChange({ align: 'center' })} />
           <SegmentButton label="Align right" icon={AlignRight} active={values.align === 'right'} onClick={() => onChange({ align: 'right' })} />
+          <SegmentButton label="Justify" icon={AlignJustify} active={values.align === 'justify'} onClick={() => onChange({ align: 'justify' })} />
         </div>
       </div>
       <ColorField label="Color" value={values.color} onChange={(color, t) => onChange({ color }, t)} onCommit={onCommit} />

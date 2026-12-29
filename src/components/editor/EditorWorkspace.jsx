@@ -19,6 +19,7 @@ import WatermarkTool from './WatermarkTool';
 import PageNumbersTool from './PageNumbersTool';
 import PreviewDialog from './PreviewDialog';
 import ShortcutsDialog from './ShortcutsDialog';
+import FloatingAlignBar, { getPageAlignmentPatch } from './FloatingAlignBar';
 import { createWatermark, createPageNumber } from '@/lib/pdf/elements';
 import { hasExistingPageNumber } from '@/lib/pdf/pageNumberDetection';
 import EditorStatus from './EditorStatus';
@@ -96,6 +97,21 @@ export default function EditorWorkspace({ docId }) {
           <main ref={setViewerNode} className="scrollbar-thin absolute inset-0 overflow-auto bg-canvas">
             <PDFViewer editor={editor} scale={zoom.scale} />
           </main>
+          {editor.selectedElement && (
+            <div className="pointer-events-none absolute inset-x-0 top-3 z-20 flex justify-center">
+              <FloatingAlignBar
+                el={editor.selectedElement}
+                page={editor.currentPage}
+                onAlign={(mode) => {
+                  const patch = getPageAlignmentPatch(editor.selectedElement, editor.currentPage, mode);
+                  if (patch) actions.update(editor.selectedElement.id, patch);
+                }}
+                onTextAlign={(align) => actions.update(editor.selectedElement.id, { align })}
+                onDuplicate={() => actions.duplicate(editor.selectedElement.id)}
+                onDelete={() => actions.remove(editor.selectedElement.id)}
+              />
+            </div>
+          )}
           <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
             <PageNavigator editor={editor} />
           </div>

@@ -75,5 +75,5 @@ export const textCss = (el, scale) => ({
   // text uses a tight line box; newly added multi-line text keeps 1.25.
   lineHeight: el.sourceFontFamily ? 1.16 : LINE_HEIGHT,
   textAlign: el.align,
-  whiteSpace: 'pre',
+  whiteSpace: el.align === 'justify' ? 'pre-wrap' : 'pre',
 });

@@ -15,10 +15,23 @@ function drawText(ctx, el) {
   ctx.textBaseline = 'alphabetic';
   const lh = el.fontSize * LINE_HEIGHT;
   const baseline = el.fontSize * 0.92;
-  el.text.split('\n').forEach((line, i) => {
+  const lines = el.text.split('\n');
+  lines.forEach((line, i) => {
+    const y = i * lh + baseline;
+    const words = line.trim().split(/\s+/).filter(Boolean);
+    if (el.align === 'justify' && i < lines.length - 1 && words.length > 1) {
+      const wordsWidth = words.reduce((sum, w) => sum + ctx.measureText(w).width, 0);
+      const gap = (el.w - wordsWidth) / (words.length - 1);
+      let cx = 0;
+      words.forEach((w) => {
+        ctx.fillText(w, cx, y);
+        cx += ctx.measureText(w).width + gap;
+      });
+      if (el.underline) ctx.fillRect(0, y + el.fontSize * 0.08, el.w, Math.max(0.75, el.fontSize / 16));
+      return;
+    }
     const lw = ctx.measureText(line).width;
     const x = el.align === 'center' ? (el.w - lw) / 2 : el.align === 'right' ? el.w - lw : 0;
-    const y = i * lh + baseline;
     ctx.fillText(line, x, y);
     if (el.underline) ctx.fillRect(x, y + el.fontSize * 0.08, lw, Math.max(0.75, el.fontSize / 16));
   });
