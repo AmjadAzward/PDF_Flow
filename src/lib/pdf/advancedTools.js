@@ -4,12 +4,14 @@ import { createWorker } from 'tesseract.js';
 import { createZip } from '@/lib/pdf/zip';
 import { loadPdfJs, pdfjsLib } from '@/lib/pdf/pdfjs';
 import { sanitizePdf } from '@/lib/pdf/sanitizePdf';
+import { batesNumberPdf, invertPdf, nUpPdf, resizePdf } from '@/lib/pdf/layoutTools';
 
-async function renderPages(bytes, transform) {
+async function renderPages(bytes, transform, onProgress, signal) {
   const source = await loadPdfJs(bytes);
   const images = [];
   try {
     for (let number = 1; number <= source.numPages; number += 1) {
+      signal?.throwIfAborted();
       const page = await source.getPage(number);
       const viewport = page.getViewport({ scale: 1.5 });
       const canvas = document.createElement('canvas');
@@ -27,6 +29,7 @@ async function renderPages(bytes, transform) {
       } finally {
         page.cleanup();
       }
+      onProgress?.(Math.round((number / source.numPages) * 100));
     }
     return images;
   } catch (err) {
@@ -75,25 +78,30 @@ async function extractText(bytes) {
   }
 }
 
-async function searchableOcr(bytes) {
-  const pages = await renderPages(bytes);
-  const worker = await createWorker('eng');
+async function searchableOcr(bytes, language = 'eng', onProgress, signal) {
+  const pages = await renderPages(bytes, null, (p) => onProgress?.(Math.round(p * 0.35)), signal);
+  const worker = await createWorker(language || 'eng');
   const output = await PDFDocument.create();
   const font = await output.embedFont(StandardFonts.Helvetica);
   try {
-    for (const { canvas, width, height } of pages) {
+    for (let i = 0; i < pages.length; i += 1) {
+      signal?.throwIfAborted();
+      const { canvas, width, height } = pages[i];
       const result = await worker.recognize(canvas);
       const image = await output.embedJpg(canvas.toDataURL('image/jpeg', 0.9));
       const page = output.addPage([width, height]);
       page.drawImage(image, { x: 0, y: 0, width, height });
       const words = result.data.text.replace(/\s+/g, ' ').trim().match(/.{1,90}(?:\s|$)/g) || [];
       words.slice(0, 120).forEach((line, index) => page.drawText(line.trim(), { x: 8, y: Math.max(4, height - 12 - index * 7), size: 6, font, opacity: 0 }));
+      onProgress?.(Math.round(35 + ((i + 1) / Math.max(1, pages.length)) * 60));
     }
   } finally {
     pages.forEach(({ canvas }) => { canvas.width = 0; });
     await worker.terminate();
   }
-  return output.save();
+  const result = await output.save();
+  onProgress?.(100);
+  return result;
 }
 
 async function cleanPdf(input, settings = {}) {
@@ -103,18 +111,58 @@ async function cleanPdf(input, settings = {}) {
   return pdf.save({ useObjectStreams: true });
 }
 
-export async function runAdvancedTool(id, files, options = {}) {
+export async function runAdvancedTool(id, files, options = {}, { onProgress, signal } = {}) {
   const file = files[0];
   const bytes = new Uint8Array(await file.arrayBuffer());
   const base = file.name.replace(/\.pdf$/i, '') || 'document';
 
+  if (id === 'resize') {
+    const data = await resizePdf(bytes, options, onProgress, signal);
+    return { data, name: `${base}-${options.size || 'a4'}.pdf` };
+  }
+
+  if (id === 'n-up') {
+    const data = await nUpPdf(bytes, {
+      perSheet: Number(options.perSheet) || 2,
+      border: options.border !== false,
+      orientation: options.orientation || 'auto',
+    }, onProgress, signal);
+    return { data, name: `${base}-${Number(options.perSheet) || 2}up.pdf` };
+  }
+
+  if (id === 'invert') {
+    const data = await invertPdf(bytes, onProgress, signal);
+    return { data, name: `${base}-dark.pdf` };
+  }
+
+  if (id === 'bates') {
+    let nextStart = Math.max(0, Math.round(Number(options.start) || 1));
+    if (files.length === 1) {
+      const result = await batesNumberPdf(bytes, { ...options, start: nextStart }, onProgress, signal);
+      return { data: result.bytes, name: `${base}-bates.pdf` };
+    }
+    const entries = [];
+    for (let i = 0; i < files.length; i += 1) {
+      signal?.throwIfAborted();
+      const input = new Uint8Array(await files[i].arrayBuffer());
+      const res = await batesNumberPdf(input, { ...options, start: nextStart }, (p) => {
+        onProgress?.(Math.round(((i + p / 100) / files.length) * 100));
+      }, signal);
+      nextStart = res.nextStart;
+      entries.push({ name: `${files[i].name.replace(/\.pdf$/i, '')}-bates.pdf`, data: res.bytes });
+    }
+    return { data: createZip(entries), name: 'bates-numbered.zip', mime: 'application/zip' };
+  }
+
   if (id === 'pdf-to-image') {
-    const pages = await renderPages(bytes);
+    const pages = await renderPages(bytes, null, (p) => onProgress?.(Math.round(p * 0.7)), signal);
     const entries = [];
     try {
       for (let i = 0; i < pages.length; i += 1) {
+        signal?.throwIfAborted();
         const blob = await canvasBlob(pages[i].canvas, options.format === 'jpg' ? 'image/jpeg' : 'image/png', 0.92);
         entries.push({ name: `${base}-page-${i + 1}.${options.format || 'png'}`, data: new Uint8Array(await blob.arrayBuffer()) });
+        onProgress?.(Math.round(70 + ((i + 1) / Math.max(1, pages.length)) * 30));
       }
     } finally {
       pages.forEach(({ canvas }) => { canvas.width = 0; });
@@ -127,6 +175,7 @@ export async function runAdvancedTool(id, files, options = {}) {
     const images = [];
     try {
       for (let number = 1; number <= source.numPages; number += 1) {
+        signal?.throwIfAborted();
         const page = await source.getPage(number);
         const viewport = page.getViewport({ scale: 1.5 });
         const canvas = document.createElement('canvas');
@@ -143,8 +192,11 @@ export async function runAdvancedTool(id, files, options = {}) {
         } finally {
           page.cleanup();
         }
+        onProgress?.(Math.round((number / source.numPages) * 90));
       }
-      return { data: await imagesAsPdf(images), name: `${base}-unlocked.pdf` };
+      const data = await imagesAsPdf(images);
+      onProgress?.(100);
+      return { data, name: `${base}-unlocked.pdf` };
     } finally {
       images.forEach(({ canvas }) => { canvas.width = 0; });
       await source.loadingTask.destroy();
@@ -152,13 +204,15 @@ export async function runAdvancedTool(id, files, options = {}) {
   }
 
   if (id === 'ocr') {
-    const pages = await renderPages(bytes);
-    const worker = await createWorker('eng');
+    const pages = await renderPages(bytes, null, (p) => onProgress?.(Math.round(p * 0.35)), signal);
+    const worker = await createWorker(options.language || 'eng');
     const recognized = [];
     try {
       for (let index = 0; index < pages.length; index += 1) {
+        signal?.throwIfAborted();
         const result = await worker.recognize(pages[index].canvas);
         recognized.push(`Page ${index + 1}\n${result.data.text.trim()}`);
+        onProgress?.(Math.round(35 + ((index + 1) / Math.max(1, pages.length)) * 65));
       }
     } finally {
       pages.forEach(({ canvas }) => { canvas.width = 0; });
@@ -167,7 +221,7 @@ export async function runAdvancedTool(id, files, options = {}) {
     return { data: new Blob([recognized.join('\n\n')], { type: 'text/plain;charset=utf-8' }), name: `${base}-ocr.txt`, mime: 'text/plain' };
   }
 
-  if (id === 'searchable-ocr') return { data: await searchableOcr(bytes), name: `${base}-searchable.pdf` };
+  if (id === 'searchable-ocr') return { data: await searchableOcr(bytes, options.language, onProgress, signal), name: `${base}-searchable.pdf` };
 
   if (id === 'pdf-to-csv') {
     const pages = await extractText(bytes);
@@ -178,12 +232,15 @@ export async function runAdvancedTool(id, files, options = {}) {
 
   if (id === 'batch' || id === 'workflow') {
     const entries = [];
-    for (const item of files) {
+    for (let i = 0; i < files.length; i += 1) {
+      signal?.throwIfAborted();
+      const item = files[i];
       const input = new Uint8Array(await item.arrayBuffer());
       const settings = id === 'batch'
         ? { [options.operation || 'sanitize']: true, flatten: options.operation === 'sanitize' }
         : { sanitize: options.sanitize !== false, flatten: options.flatten !== false, repair: options.repair !== false };
       entries.push({ name: `${item.name.replace(/\.pdf$/i, '')}-processed.pdf`, data: new Uint8Array(await cleanPdf(input, settings)) });
+      onProgress?.(Math.round(((i + 1) / files.length) * 100));
     }
     return { data: createZip(entries), name: `${id}-results.zip`, mime: 'application/zip' };
   }

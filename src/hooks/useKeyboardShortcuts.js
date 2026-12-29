@@ -24,6 +24,7 @@ export default function useKeyboardShortcuts(handlers) {
       else if (k === 'escape') h.escape?.();
       else if (k === 'pageup') { e.preventDefault(); h.prevPage?.(); }
       else if (k === 'pagedown') { e.preventDefault(); h.nextPage?.(); }
+      else if (e.key === '?' && !mod) { e.preventDefault(); h.shortcuts?.(); }
       else if (!mod && !e.altKey && TOOL_KEYS[k]) h.tool?.(TOOL_KEYS[k]);
     };
     window.addEventListener('keydown', onKey);

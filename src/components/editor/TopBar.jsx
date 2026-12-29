@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowLeft, Eye, FileText, PanelLeft, Redo2, SlidersHorizontal, Undo2, Upload } from 'lucide-react';
+import { ArrowLeft, Eye, FileText, Keyboard, PanelLeft, Redo2, SlidersHorizontal, Undo2, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import IconButton from '@/components/common/IconButton';
 import Logo from '@/components/common/Logo';
@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 
 const Divider = ({ className }) => <div className={cn('mx-1 h-5 w-px bg-border', className)} />;
 
-export default function TopBar({ name, draftStatus, history, zoom, onUploadNew, onPreview, onDownload, onOpenPages, onOpenProps }) {
+export default function TopBar({ name, draftStatus, history, zoom, onUploadNew, onPreview, onDownload, onOpenPages, onOpenProps, onOpenShortcuts }) {
   const back = useLocation().state?.from === 'drafts' ? { to: '/drafts', label: 'Back to drafts' } : { to: '/', label: 'Back to home' };
   return (
     <header className="flex h-14 shrink-0 items-center gap-1.5 border-b bg-card px-2 sm:px-3">
@@ -40,6 +40,7 @@ export default function TopBar({ name, draftStatus, history, zoom, onUploadNew, 
         <ZoomControls zoom={zoom} className="hidden lg:flex" />
         <Divider className="hidden sm:block" />
         <ThemeToggle className="hidden sm:inline-flex" />
+        <IconButton label="Keyboard shortcuts" shortcut="?" icon={Keyboard} onClick={onOpenShortcuts} className="hidden lg:inline-flex" />
         <IconButton label="Properties" icon={SlidersHorizontal} onClick={onOpenProps} className="lg:hidden" />
         <Button variant="outline" size="sm" onClick={onPreview} className="mx-1 hidden h-9 gap-1.5 rounded-lg sm:inline-flex">
           <Eye className="h-4 w-4" /> Preview

@@ -33,13 +33,57 @@ async function renderPage(page) {
   context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height);
   context.filter = filterString(page);
   context.translate(canvas.width / 2, canvas.height / 2);
-  context.rotate((page.rotation * Math.PI) / 180);
+  context.rotate(((page.rotation + (page.skew || 0)) * Math.PI) / 180);
   context.drawImage(image, sx, sy, sw, sh, -sw * scale / 2, -sh * scale / 2, sw * scale, sh * scale);
   const blob = await new Promise((resolve, reject) => {
     canvas.toBlob((result) => (result ? resolve(result) : reject(new Error('Failed to encode scanned page.'))), 'image/jpeg', 0.9);
   });
   canvas.width = 0;
   return new Uint8Array(await blob.arrayBuffer());
+}
+
+// Estimates small document tilt (-12° to +12°) using horizontal projection variance.
+export async function detectDocumentSkew(file) {
+  const image = await loadImage(file);
+  const maxSide = 220;
+  const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
+  const w = Math.max(1, Math.round(image.naturalWidth * scale));
+  const h = Math.max(1, Math.round(image.naturalHeight * scale));
+  const src = document.createElement('canvas');
+  src.width = w; src.height = h;
+  const sctx = src.getContext('2d', { willReadFrequently: true });
+  sctx.fillStyle = '#fff'; sctx.fillRect(0, 0, w, h);
+  sctx.drawImage(image, 0, 0, w, h);
+  const pixels = sctx.getImageData(0, 0, w, h).data;
+  const dark = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i += 1) {
+    const lum = pixels[i * 4] * 0.299 + pixels[i * 4 + 1] * 0.587 + pixels[i * 4 + 2] * 0.114;
+    dark[i] = lum < 175 ? 1 : 0;
+  }
+  src.width = 0;
+
+  let bestAngle = 0;
+  let bestScore = -1;
+  const rowSums = new Float64Array(h);
+  for (let deg = -12; deg <= 12; deg += 0.5) {
+    const rad = (deg * Math.PI) / 180;
+    const sin = Math.sin(rad);
+    const cos = Math.cos(rad);
+    rowSums.fill(0);
+    const cx = w / 2;
+    const cy = h / 2;
+    for (let y = 0; y < h; y += 2) {
+      for (let x = 0; x < w; x += 2) {
+        if (!dark[y * w + x]) continue;
+        const ry = Math.round(-(x - cx) * sin + (y - cy) * cos + cy);
+        if (ry >= 0 && ry < h) rowSums[ry] += 1;
+      }
+    }
+    let score = 0;
+    for (let y = 0; y < h; y += 1) score += rowSums[y] * rowSums[y];
+    if (score > bestScore) { bestScore = score; bestAngle = deg; }
+  }
+  return Math.abs(bestAngle) < 0.6 ? 0 : Number(bestAngle.toFixed(1));
 }
 
 export async function detectDocumentCrop(file) {

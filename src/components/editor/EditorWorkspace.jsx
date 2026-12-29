@@ -18,6 +18,7 @@ import SignatureTool from './SignatureTool';
 import WatermarkTool from './WatermarkTool';
 import PageNumbersTool from './PageNumbersTool';
 import PreviewDialog from './PreviewDialog';
+import ShortcutsDialog from './ShortcutsDialog';
 import { createWatermark, createPageNumber } from '@/lib/pdf/elements';
 import { hasExistingPageNumber } from '@/lib/pdf/pageNumberDetection';
 import EditorStatus from './EditorStatus';
@@ -35,6 +36,7 @@ export default function EditorWorkspace({ docId }) {
   const [wmOpen, setWmOpen] = useState(false);
   const [pnOpen, setPnOpen] = useState(false);
   const [previewBytes, setPreviewBytes] = useState(null);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [drawer, setDrawer] = useState(null);
   const uploadRef = useRef(null);
   const addPdfRef = useRef(null);
@@ -64,6 +66,7 @@ export default function EditorWorkspace({ docId }) {
     escape: () => { actions.select(null); editor.setTool('select'); },
     prevPage: () => pages[currentIndex - 1] && actions.selectPage(pages[currentIndex - 1].id),
     nextPage: () => pages[currentIndex + 1] && actions.selectPage(pages[currentIndex + 1].id),
+    shortcuts: () => setShortcutsOpen(true),
     tool: editor.setTool,
   });
 
@@ -85,6 +88,7 @@ export default function EditorWorkspace({ docId }) {
         onDownload={download}
         onOpenPages={() => setDrawer('pages')}
         onOpenProps={() => setDrawer('props')}
+        onOpenShortcuts={() => setShortcutsOpen(true)}
       />
       <div className="flex min-h-0 flex-1">
         <aside className="hidden w-[168px] shrink-0 border-r bg-card md:flex" aria-label="Pages">{sidebar}</aside>
@@ -160,6 +164,7 @@ export default function EditorWorkspace({ docId }) {
         }}
       />
       <PreviewDialog bytes={previewBytes} onClose={() => setPreviewBytes(null)} onDownload={download} />
+      <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
       <ProcessingModal message={exporter.message || busy || (uploader.busy ? 'Opening PDF…' : null)} progress={exporter.progress ?? uploader.progress} onCancel={exporter.message ? exporter.cancel : uploader.busy ? uploader.cancel : undefined} />
       <LargeFileDialog file={uploader.warning} onCancel={uploader.dismissLargeFile} onContinue={uploader.continueLargeFile} />
 

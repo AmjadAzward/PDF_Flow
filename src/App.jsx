@@ -7,6 +7,7 @@ import PageNotFound from '@/lib/PageNotFound';
 import Login from '@/pages/Login';
 import SiteFooter from '@/components/common/SiteFooter';
 import GlobalQuickTools from '@/components/common/GlobalQuickTools';
+import CommandPalette from '@/components/common/CommandPalette';
 
 const Home = lazy(() => import('@/pages/Home'));
 const Editor = lazy(() => import('@/pages/Editor'));
@@ -22,6 +23,9 @@ const PageSelection = lazy(() => import('@/pages/PageSelection'));
 const Reorder = lazy(() => import('@/pages/Reorder'));
 const Protect = lazy(() => import('@/pages/Protect'));
 const AdvancedTool = lazy(() => import('@/pages/AdvancedTool'));
+const VisualDiff = lazy(() => import('@/pages/VisualDiff'));
+const MarkdownToPdf = lazy(() => import('@/pages/MarkdownToPdf'));
+const BookmarksEditor = lazy(() => import('@/pages/BookmarksEditor'));
 const Admin = lazy(() => import('@/pages/Admin'));
 const Profile = lazy(() => import('@/pages/Profile'));
 const Drafts = lazy(() => import('@/pages/Drafts'));
@@ -62,7 +66,11 @@ export default function App() {
           <Route path="/watermark" element={<Watermark />} /><Route path="/page-numbers" element={<PageNumbers />} /><Route path="/rotate" element={<Rotate />} />
           <Route path="/images-to-pdf" element={<ImagesToPdf />} /><Route path="/scan-to-pdf" element={<ScanToPdf />} />
           <Route path="/extract-pages" element={<PageSelection mode="extract" />} /><Route path="/delete-pages" element={<PageSelection mode="delete" />} />
-          <Route path="/reorder-pages" element={<Reorder />} /><Route path="/protect" element={<Protect />} /><Route path="/tools/:toolId" element={<AdvancedTool />} />
+          <Route path="/reorder-pages" element={<Reorder />} /><Route path="/protect" element={<Protect />} />
+          <Route path="/tools/visual-diff" element={<VisualDiff />} />
+          <Route path="/tools/markdown-to-pdf" element={<MarkdownToPdf />} />
+          <Route path="/tools/bookmarks" element={<BookmarksEditor />} />
+          <Route path="/tools/:toolId" element={<AdvancedTool />} />
           <Route path="/drafts" element={<Drafts />} />
           <Route element={<AccessGate />}>
             <Route path="/profile" element={<Profile />} />
@@ -74,6 +82,7 @@ export default function App() {
         </Routes></Suspense>
         <GlobalQuickTools />
         <SiteFooter />
+        <CommandPalette />
       </AuthProvider>
     </BrowserRouter>
   );

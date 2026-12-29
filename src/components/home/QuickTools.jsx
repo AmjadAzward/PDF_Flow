@@ -1,112 +1,55 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { ArrowUpRight, Clock3, Search, Star, X } from 'lucide-react';
 import {
-  Archive, ArrowUpRight, Camera, Combine, Crop, FileCheck2, FileImage,
-  FileMinus2, FileOutput, FileSearch, FileSpreadsheet, Files, FileText,
-  FileType2, FormInput, GripVertical, Hash, Image, Layers, ListChecks,
-  LockKeyhole, LockOpen, Minimize2, PaintBucket, PenLine, PencilLine,
-  RotateCw, ScanText, Scale, Scissors, Search, ShieldAlert, ShieldCheck,
-  Stamp, Workflow, Wrench, X,
-} from 'lucide-react';
+  ALL_TOOLS, TOOL_SECTIONS, getFavoriteToolIds, getRecentToolIds,
+  recordRecentTool, toggleFavoriteTool,
+} from '@/lib/toolsRegistry';
 import { cn } from '@/lib/utils';
 
 export default function QuickTools({ onPick }) {
   const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = useState('all');
   const [query, setQuery] = useState('');
+  const [favorites, setFavorites] = useState(() => getFavoriteToolIds());
+  const [recents, setRecents] = useState(() => getRecentToolIds());
 
-  const pick = (params = '') => onPick ? onPick(params) : navigate(`/${params}#upload`);
+  useEffect(() => {
+    const sync = () => {
+      setFavorites(getFavoriteToolIds());
+      setRecents(getRecentToolIds());
+    };
+    window.addEventListener('pdfflow:prefs-changed', sync);
+    return () => window.removeEventListener('pdfflow:prefs-changed', sync);
+  }, []);
 
-  const sections = useMemo(() => [
-    {
-      id: 'edit',
-      title: 'Edit & annotate',
-      shortLabel: 'Edit',
-      description: 'Add content, signatures and finishing details',
-      accent: 'bg-primary/10 text-primary ring-primary/15 dark:bg-orange-500/15 dark:text-orange-400 dark:ring-orange-500/20',
-      tools: [
-        { label: 'Edit PDF', desc: 'Text, images, shapes & drawing', icon: PencilLine, run: () => pick() },
-        { label: 'Sign', desc: 'Draw or upload a signature', icon: PenLine, run: () => pick('?tool=signature') },
-        { label: 'Watermark', desc: 'Stamp text or a logo', icon: Stamp, run: () => navigate('/watermark') },
-        { label: 'Page Numbers', desc: 'Number every page', icon: Hash, run: () => navigate('/page-numbers') },
-        { label: 'Header & Footer', desc: 'Repeat text on every page', icon: FileOutput, run: () => navigate('/tools/header-footer') },
-        { label: 'Redact PDF', desc: 'Remove sensitive information', icon: ShieldAlert, run: () => pick('?tool=redact') },
-        { label: 'Fill PDF Forms', desc: 'Complete existing form fields', icon: FormInput, run: () => navigate('/tools/fill-forms') },
-        { label: 'PDF Metadata', desc: 'Edit document properties', icon: FileSearch, run: () => navigate('/tools/metadata') },
-      ],
-    },
-    {
-      id: 'organize',
-      title: 'Organize pages',
-      shortLabel: 'Organize',
-      description: 'Combine, separate and arrange pages',
-      accent: 'bg-sky-500/10 text-sky-700 ring-sky-500/15 dark:text-sky-400',
-      tools: [
-        { label: 'Merge', desc: 'Combine files into one', icon: Combine, run: () => navigate('/merge') },
-        { label: 'Split', desc: 'Separate pages or ranges', icon: Scissors, run: () => navigate('/split') },
-        { label: 'Extract Pages', desc: 'Save only selected pages', icon: Files, run: () => navigate('/extract-pages') },
-        { label: 'Delete Pages', desc: 'Remove unwanted pages', icon: FileMinus2, run: () => navigate('/delete-pages') },
-        { label: 'Reorder Pages', desc: 'Arrange pages your way', icon: GripVertical, run: () => navigate('/reorder-pages') },
-        { label: 'Rotate', desc: 'Turn pages around', icon: RotateCw, run: () => navigate('/rotate') },
-        { label: 'Crop PDF', desc: 'Trim page margins', icon: Crop, run: () => navigate('/tools/crop') },
-        { label: 'Background', desc: 'Add color behind pages', icon: PaintBucket, run: () => navigate('/tools/background') },
-      ],
-    },
-    {
-      id: 'convert',
-      title: 'Convert',
-      shortLabel: 'Convert',
-      description: 'Move seamlessly between PDF and other formats',
-      accent: 'bg-emerald-500/10 text-emerald-700 ring-emerald-500/15 dark:text-emerald-400',
-      tools: [
-        { label: 'Images to PDF', desc: 'Combine JPG and PNG files', icon: FileImage, run: () => navigate('/images-to-pdf') },
-        { label: 'PDF to Image', desc: 'Export pages as JPG or PNG', icon: Image, run: () => navigate('/tools/pdf-to-image') },
-        { label: 'PDF to Text', desc: 'Extract readable text', icon: FileText, run: () => navigate('/tools/pdf-to-text') },
-        { label: 'PDF to Word', desc: 'Create a Word-compatible file', icon: FileType2, run: () => navigate('/tools/pdf-to-word') },
-        { label: 'OCR', desc: 'Recognize document text', icon: ScanText, run: () => navigate('/tools/ocr') },
-      ],
-    },
-    {
-      id: 'optimize',
-      title: 'Optimize & secure',
-      shortLabel: 'Secure',
-      description: 'Reduce file size and protect access',
-      accent: 'bg-amber-500/10 text-amber-700 ring-amber-500/15 dark:text-amber-400',
-      tools: [
-        { label: 'Compress', desc: 'Shrink file size', icon: Minimize2, run: () => navigate('/compress') },
-        { label: 'Protect PDF', desc: 'Secure a PDF with a password', icon: LockKeyhole, run: () => navigate('/protect') },
-        { label: 'Unlock PDF', desc: 'Remove known password protection', icon: LockOpen, run: () => navigate('/tools/unlock') },
-        { label: 'Grayscale PDF', desc: 'Convert pages to black and white', icon: Layers, run: () => navigate('/tools/grayscale') },
-        { label: 'Flatten PDF', desc: 'Make form fields permanent', icon: FileCheck2, run: () => navigate('/tools/flatten') },
-      ],
-    },
-    {
-      id: 'advanced',
-      title: 'Advanced tools',
-      shortLabel: 'Advanced',
-      description: 'Local automation, sanitization and inspection',
-      accent: 'bg-violet-500/10 text-violet-700 ring-violet-500/15 dark:text-violet-400',
-      tools: [
-        { label: 'Batch Processing', desc: 'Process multiple PDFs together', icon: ListChecks, run: () => navigate('/tools/batch') },
-        { label: 'Workflow Builder', desc: 'Run a reusable cleanup sequence', icon: Workflow, run: () => navigate('/tools/workflow') },
-        { label: 'Searchable PDF OCR', desc: 'Add a searchable text layer', icon: ScanText, run: () => navigate('/tools/searchable-ocr') },
-        { label: 'Scan to PDF', desc: 'Capture pages with your camera', icon: Camera, run: () => navigate('/scan-to-pdf') },
-        { label: 'PDF to CSV', desc: 'Export text for spreadsheets', icon: FileSpreadsheet, run: () => navigate('/tools/pdf-to-csv') },
-        { label: 'Privacy Sanitizer', desc: 'Remove identifying document data', icon: ShieldCheck, run: () => navigate('/tools/sanitize') },
-        { label: 'Search & Redact', desc: 'Find and cover searchable text', icon: ShieldAlert, run: () => navigate('/tools/smart-redact') },
-        { label: 'Archive-ready PDF', desc: 'Normalize PDF with a report', icon: Archive, run: () => navigate('/tools/pdf-a') },
-        { label: 'Compare PDFs', desc: 'Find page-level text differences', icon: Scale, run: () => navigate('/tools/compare') },
-        { label: 'Repair PDF', desc: 'Rebuild a damaged file', icon: Wrench, run: () => navigate('/tools/repair') },
-      ],
-    },
-  ], [navigate, onPick]);
+  const runTool = (tool) => {
+    recordRecentTool(tool.id);
+    if (tool.to) navigate(tool.to);
+    else if (onPick) onPick(tool.pick || '');
+    else navigate(`/${tool.pick || ''}#upload`);
+  };
 
-  const totalTools = sections.reduce((sum, section) => sum + section.tools.length, 0);
+  const handleToggleFav = (event, id) => {
+    event.stopPropagation();
+    setFavorites(toggleFavoriteTool(id));
+  };
+
+  const totalTools = ALL_TOOLS.length;
   const normalizedQuery = query.trim().toLowerCase();
 
+  const favoriteTools = useMemo(
+    () => favorites.map((id) => ALL_TOOLS.find((t) => t.id === id)).filter(Boolean),
+    [favorites]
+  );
+  const recentTools = useMemo(
+    () => recents.filter((id) => !favorites.includes(id)).map((id) => ALL_TOOLS.find((t) => t.id === id)).filter(Boolean),
+    [recents, favorites]
+  );
+
   const visibleSections = useMemo(() => {
-    return sections
+    return TOOL_SECTIONS
       .filter((section) => activeCategory === 'all' || section.id === activeCategory)
       .map((section) => ({
         ...section,
@@ -119,10 +62,51 @@ export default function QuickTools({ onPick }) {
           : section.tools,
       }))
       .filter((section) => section.tools.length > 0);
-  }, [activeCategory, normalizedQuery, sections]);
+  }, [activeCategory, normalizedQuery]);
 
   return (
     <section id="quick-tools" className="mt-20 scroll-mt-24">
+      {(favoriteTools.length > 0 || recentTools.length > 0) && !normalizedQuery && (
+        <div className="mb-10 flex flex-wrap items-center gap-2 rounded-2xl border border-border/70 bg-card/70 px-4 py-3 backdrop-blur">
+          {favoriteTools.length > 0 && (
+            <>
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                <Star className="h-3.5 w-3.5 fill-current" /> Pinned
+              </span>
+              {favoriteTools.map((tool) => (
+                <button
+                  key={`pin-${tool.id}`}
+                  type="button"
+                  onClick={() => runTool(tool)}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border/80 bg-background px-3 text-xs font-medium transition-colors hover:border-primary/40 hover:text-primary"
+                >
+                  <tool.icon className="h-3.5 w-3.5" />
+                  {tool.label}
+                </button>
+              ))}
+            </>
+          )}
+          {recentTools.length > 0 && (
+            <>
+              <span className={cn('inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground', favoriteTools.length > 0 && 'ml-2')}>
+                <Clock3 className="h-3.5 w-3.5" /> Recent
+              </span>
+              {recentTools.slice(0, 4).map((tool) => (
+                <button
+                  key={`rec-${tool.id}`}
+                  type="button"
+                  onClick={() => runTool(tool)}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border/80 bg-background px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                >
+                  <tool.icon className="h-3.5 w-3.5" />
+                  {tool.label}
+                </button>
+              ))}
+            </>
+          )}
+        </div>
+      )}
+
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary dark:text-orange-400">Toolkit</p>
@@ -155,7 +139,7 @@ export default function QuickTools({ onPick }) {
       </div>
 
       <div role="tablist" aria-label="Tool categories" className="mt-6 flex flex-wrap gap-2">
-        {[{ id: 'all', shortLabel: 'All tools' }, ...sections].map((tab) => {
+        {[{ id: 'all', shortLabel: 'All tools' }, ...TOOL_SECTIONS].map((tab) => {
           const selected = activeCategory === tab.id;
           return (
             <button
@@ -218,29 +202,50 @@ export default function QuickTools({ onPick }) {
                   'grid grid-cols-1 gap-2.5 sm:grid-cols-2',
                   fullWidth && 'lg:grid-cols-3'
                 )}>
-                  {section.tools.map((tool, toolIndex) => (
-                    <button
-                      key={tool.label}
-                      type="button"
-                      onClick={tool.run}
-                      className={cn(
-                        'group relative flex items-start gap-3.5 rounded-2xl border border-border/60 bg-background/70 p-3.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-card hover:shadow-[0_10px_28px_-18px_hsl(var(--primary)/0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-background/40 dark:hover:bg-accent/60 dark:hover:shadow-none',
-                        fullWidth && section.tools.length % 3 === 1 && toolIndex === section.tools.length - 1 && 'sm:col-span-2 lg:col-span-3'
-                      )}
-                    >
-                      <span className={cn(
-                        'grid h-10 w-10 shrink-0 place-items-center rounded-xl ring-1 transition-transform duration-200 group-hover:scale-105',
-                        section.accent
-                      )}>
-                        <tool.icon className="h-[18px] w-[18px]" strokeWidth={1.8} />
-                      </span>
-                      <span className="min-w-0 flex-1 pr-4">
-                        <span className="block truncate text-sm font-semibold text-foreground">{tool.label}</span>
-                        <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{tool.desc}</span>
-                      </span>
-                      <ArrowUpRight className="absolute right-3 top-3.5 h-3.5 w-3.5 translate-y-0.5 text-primary opacity-0 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100" />
-                    </button>
-                  ))}
+                  {section.tools.map((tool, toolIndex) => {
+                    const pinned = favorites.includes(tool.id);
+                    return (
+                      <div
+                        key={tool.id}
+                        className={cn(
+                          'group relative',
+                          fullWidth && section.tools.length % 3 === 1 && toolIndex === section.tools.length - 1 && 'sm:col-span-2 lg:col-span-3'
+                        )}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => runTool(tool)}
+                          className="flex h-full w-full items-start gap-3.5 rounded-2xl border border-border/60 bg-background/70 p-3.5 pr-9 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-card hover:shadow-[0_10px_28px_-18px_hsl(var(--primary)/0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-background/40 dark:hover:bg-accent/60 dark:hover:shadow-none"
+                        >
+                          <span className={cn(
+                            'grid h-10 w-10 shrink-0 place-items-center rounded-xl ring-1 transition-transform duration-200 group-hover:scale-105',
+                            section.accent
+                          )}>
+                            <tool.icon className="h-[18px] w-[18px]" strokeWidth={1.8} />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-semibold text-foreground">{tool.label}</span>
+                            <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{tool.desc}</span>
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(event) => handleToggleFav(event, tool.id)}
+                          aria-label={pinned ? `Unpin ${tool.label}` : `Pin ${tool.label}`}
+                          title={pinned ? 'Unpin tool' : 'Pin tool'}
+                          className={cn(
+                            'absolute right-2.5 top-3 grid h-6 w-6 place-items-center rounded-md transition-opacity focus-visible:opacity-100',
+                            pinned
+                              ? 'text-amber-500 opacity-100'
+                              : 'text-muted-foreground opacity-0 hover:bg-accent hover:text-amber-500 group-hover:opacity-100'
+                          )}
+                        >
+                          <Star className={cn('h-3.5 w-3.5', pinned && 'fill-current')} />
+                        </button>
+                        <ArrowUpRight className="pointer-events-none absolute bottom-3 right-3 h-3.5 w-3.5 text-primary opacity-0 transition-opacity group-hover:opacity-100 dark:text-orange-400" />
+                      </div>
+                    );
+                  })}
                 </div>
               </motion.div>
             );

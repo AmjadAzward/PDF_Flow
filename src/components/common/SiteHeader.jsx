@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import ThemeToggle from '@/components/common/ThemeToggle';
 import Logo from '@/components/common/Logo';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Files, LogOut, Menu, UserRound, Users } from 'lucide-react';
+import { Files, LogOut, Menu, Search, UserRound, Users } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
 import { cn } from '@/lib/utils';
 import {
@@ -94,6 +94,17 @@ export default function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent('pdfflow:open-command-palette'))}
+            title="Search tools (Ctrl+K)"
+            className="inline-flex h-9 items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Search className="h-3.5 w-3.5" />
+            <span className="sr-only lg:not-sr-only">Search</span>
+            <kbd className="hidden rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground lg:inline">⌘K</kbd>
+          </button>
+
           <ThemeToggle className="h-9 w-9 rounded-full border border-border/70 bg-card/70 text-foreground transition-colors hover:border-primary/40 hover:bg-accent" />
 
           {isAuthenticated && (
