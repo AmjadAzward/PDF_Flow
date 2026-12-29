@@ -36,24 +36,34 @@ async function repack(bytes, onProgress, signal) {
 
 async function rasterize(bytes, { dpi, quality }, onProgress, signal) {
   const src = await pdfjsLib.getDocument({ data: bytes.slice(0) }).promise;
-  const out = await PDFDocument.create();
-  for (let i = 0; i < src.numPages; i++) {
-    if (signal?.aborted) { await src.loadingTask.destroy(); throw new DOMException('Operation cancelled', 'AbortError'); }
-    const page = await src.getPage(i + 1);
-    const viewport = page.getViewport({ scale: dpi / 72 });
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.ceil(viewport.width);
-    canvas.height = Math.ceil(viewport.height);
-    await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-    const base64 = canvas.toDataURL('image/jpeg', quality).split(',')[1];
-    const img = await out.embedJpg(base64);
-    const p = out.addPage([viewport.width, viewport.height]);
-    p.drawImage(img, { x: 0, y: 0, width: viewport.width, height: viewport.height });
-    page.cleanup();
-    onProgress?.((i + 1) / src.numPages);
+  try {
+    const out = await PDFDocument.create();
+    for (let i = 0; i < src.numPages; i++) {
+      if (signal?.aborted) throw new DOMException('Operation cancelled', 'AbortError');
+      const page = await src.getPage(i + 1);
+      const viewport = page.getViewport({ scale: dpi / 72 });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+      const ctx = canvas.getContext('2d', { alpha: false });
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      try {
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        const base64 = canvas.toDataURL('image/jpeg', quality).split(',')[1];
+        const img = await out.embedJpg(base64);
+        const p = out.addPage([viewport.width, viewport.height]);
+        p.drawImage(img, { x: 0, y: 0, width: viewport.width, height: viewport.height });
+      } finally {
+        canvas.width = 0;
+        page.cleanup();
+      }
+      onProgress?.((i + 1) / src.numPages);
+    }
+    return new Uint8Array(await out.save({ useObjectStreams: true }));
+  } finally {
+    await src.loadingTask.destroy();
   }
-  await src.loadingTask.destroy();
-  return new Uint8Array(await out.save({ useObjectStreams: true }));
 }
 
 export async function compressPdf(bytes, level, onProgress, signal) {
@@ -65,10 +75,12 @@ export async function compressPdf(bytes, level, onProgress, signal) {
   const light = await repack(bytes, (p) => onProgress?.(Math.round(p * repackShare)), signal);
 
   if (lossless) {
+    onProgress?.(100);
     return finalize(light, original, 'light');
   }
 
   const raster = await rasterize(bytes, LEVELS[level], (p) => onProgress?.(Math.round(repackShare + p * (95 - repackShare))), signal);
+  onProgress?.(100);
 
   // Never hand back a file larger than the lossless repack.
   if (raster.byteLength < light.byteLength) {

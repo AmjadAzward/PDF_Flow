@@ -8,46 +8,71 @@ import { sanitizePdf } from '@/lib/pdf/sanitizePdf';
 async function renderPages(bytes, transform) {
   const source = await loadPdfJs(bytes);
   const images = [];
-  for (let number = 1; number <= source.numPages; number += 1) {
-    const page = await source.getPage(number);
-    const viewport = page.getViewport({ scale: 1.5 });
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
-    const context = canvas.getContext('2d', { alpha: false });
-    await page.render({ canvasContext: context, viewport }).promise;
-    transform?.(context, canvas);
-    images.push({ canvas, width: viewport.width, height: viewport.height });
-    page.cleanup();
+  try {
+    for (let number = 1; number <= source.numPages; number += 1) {
+      const page = await source.getPage(number);
+      const viewport = page.getViewport({ scale: 1.5 });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
+      const context = canvas.getContext('2d', { alpha: false });
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      try {
+        await page.render({ canvasContext: context, viewport }).promise;
+        transform?.(context, canvas);
+        images.push({ canvas, width: viewport.width, height: viewport.height });
+      } catch (err) {
+        canvas.width = 0;
+        throw err;
+      } finally {
+        page.cleanup();
+      }
+    }
+    return images;
+  } catch (err) {
+    images.forEach(({ canvas }) => { canvas.width = 0; });
+    throw err;
+  } finally {
+    await source.loadingTask.destroy();
   }
-  await source.loadingTask.destroy();
-  return images;
 }
 
 function canvasBlob(canvas, type = 'image/png', quality) {
-  return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Failed to export page image.'))), type, quality);
+  });
 }
 
 async function imagesAsPdf(images) {
+  if (!images.length) throw new Error('This PDF has no pages.');
   let output;
   images.forEach(({ canvas, width, height }) => {
     const orientation = width > height ? 'landscape' : 'portrait';
     if (!output) output = new jsPDF({ orientation, unit: 'pt', format: [width, height], compress: true });
     else output.addPage([width, height], orientation);
     output.addImage(canvas.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, width, height, undefined, 'FAST');
+    canvas.width = 0;
   });
   return new Uint8Array(output.output('arraybuffer'));
 }
 
 async function extractText(bytes) {
   const source = await loadPdfJs(bytes);
-  const pages = [];
-  for (let number = 1; number <= source.numPages; number += 1) {
-    const page = await source.getPage(number);
-    const content = await page.getTextContent();
-    pages.push(content.items.map((item) => item.str).join(' '));
+  try {
+    const pages = [];
+    for (let number = 1; number <= source.numPages; number += 1) {
+      const page = await source.getPage(number);
+      try {
+        const content = await page.getTextContent();
+        pages.push(content.items.map((item) => item.str).join(' '));
+      } finally {
+        page.cleanup();
+      }
+    }
+    return pages;
+  } finally {
+    await source.loadingTask.destroy();
   }
-  await source.loadingTask.destroy();
-  return pages;
 }
 
 async function searchableOcr(bytes) {
@@ -64,7 +89,10 @@ async function searchableOcr(bytes) {
       const words = result.data.text.replace(/\s+/g, ' ').trim().match(/.{1,90}(?:\s|$)/g) || [];
       words.slice(0, 120).forEach((line, index) => page.drawText(line.trim(), { x: 8, y: Math.max(4, height - 12 - index * 7), size: 6, font, opacity: 0 }));
     }
-  } finally { await worker.terminate(); }
+  } finally {
+    pages.forEach(({ canvas }) => { canvas.width = 0; });
+    await worker.terminate();
+  }
   return output.save();
 }
 
@@ -83,9 +111,13 @@ export async function runAdvancedTool(id, files, options = {}) {
   if (id === 'pdf-to-image') {
     const pages = await renderPages(bytes);
     const entries = [];
-    for (let i = 0; i < pages.length; i += 1) {
-      const blob = await canvasBlob(pages[i].canvas, options.format === 'jpg' ? 'image/jpeg' : 'image/png', 0.92);
-      entries.push({ name: `${base}-page-${i + 1}.${options.format || 'png'}`, data: new Uint8Array(await blob.arrayBuffer()) });
+    try {
+      for (let i = 0; i < pages.length; i += 1) {
+        const blob = await canvasBlob(pages[i].canvas, options.format === 'jpg' ? 'image/jpeg' : 'image/png', 0.92);
+        entries.push({ name: `${base}-page-${i + 1}.${options.format || 'png'}`, data: new Uint8Array(await blob.arrayBuffer()) });
+      }
+    } finally {
+      pages.forEach(({ canvas }) => { canvas.width = 0; });
     }
     return { data: createZip(entries), name: `${base}-images.zip`, mime: 'application/zip' };
   }
@@ -93,14 +125,30 @@ export async function runAdvancedTool(id, files, options = {}) {
   if (id === 'unlock') {
     const source = await pdfjsLib.getDocument({ data: bytes.slice(0), password: options.password }).promise;
     const images = [];
-    for (let number = 1; number <= source.numPages; number += 1) {
-      const page = await source.getPage(number); const viewport = page.getViewport({ scale: 1.5 });
-      const canvas = document.createElement('canvas'); canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
-      await page.render({ canvasContext: canvas.getContext('2d', { alpha: false }), viewport }).promise;
-      images.push({ canvas, width: viewport.width, height: viewport.height });
+    try {
+      for (let number = 1; number <= source.numPages; number += 1) {
+        const page = await source.getPage(number);
+        const viewport = page.getViewport({ scale: 1.5 });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
+        const context = canvas.getContext('2d', { alpha: false });
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        try {
+          await page.render({ canvasContext: context, viewport }).promise;
+          images.push({ canvas, width: viewport.width, height: viewport.height });
+        } catch (err) {
+          canvas.width = 0;
+          throw err;
+        } finally {
+          page.cleanup();
+        }
+      }
+      return { data: await imagesAsPdf(images), name: `${base}-unlocked.pdf` };
+    } finally {
+      images.forEach(({ canvas }) => { canvas.width = 0; });
+      await source.loadingTask.destroy();
     }
-    await source.loadingTask.destroy();
-    return { data: await imagesAsPdf(images), name: `${base}-unlocked.pdf` };
   }
 
   if (id === 'ocr') {
@@ -112,7 +160,10 @@ export async function runAdvancedTool(id, files, options = {}) {
         const result = await worker.recognize(pages[index].canvas);
         recognized.push(`Page ${index + 1}\n${result.data.text.trim()}`);
       }
-    } finally { await worker.terminate(); }
+    } finally {
+      pages.forEach(({ canvas }) => { canvas.width = 0; });
+      await worker.terminate();
+    }
     return { data: new Blob([recognized.join('\n\n')], { type: 'text/plain;charset=utf-8' }), name: `${base}-ocr.txt`, mime: 'text/plain' };
   }
 
@@ -153,37 +204,43 @@ export async function runAdvancedTool(id, files, options = {}) {
         canvas.width = Math.ceil(viewport.width);
         canvas.height = Math.ceil(viewport.height);
         const context = canvas.getContext('2d', { alpha: false });
-        await page.render({ canvasContext: context, viewport }).promise;
-        const content = await page.getTextContent();
-        let text = '';
-        const spans = [];
-        for (const item of content.items) {
-          if (!item.str) continue;
-          const start = text.length;
-          text += normalize(item.str);
-          spans.push({ item, start, end: text.length });
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        try {
+          await page.render({ canvasContext: context, viewport }).promise;
+          const content = await page.getTextContent();
+          let text = '';
+          const spans = [];
+          for (const item of content.items) {
+            if (!item.str) continue;
+            const start = text.length;
+            text += normalize(item.str);
+            spans.push({ item, start, end: text.length });
+          }
+          const covered = new Set();
+          let cursor = 0;
+          for (let at = text.indexOf(needle); at >= 0; at = text.indexOf(needle, at + 1)) {
+            while (cursor < spans.length && spans[cursor].end <= at) cursor++;
+            for (let i = cursor; i < spans.length && spans[i].start < at + needle.length; i++) covered.add(spans[i].item);
+          }
+          for (const item of covered) {
+            const [a, b, c, d, x, y] = pdfjsLib.Util.transform(viewport.transform, item.transform);
+            const height = Math.max(8, Math.hypot(c, d));
+            context.save();
+            context.translate(x, y);
+            context.rotate(Math.atan2(b, a));
+            context.fillStyle = '#000';
+            context.fillRect(-3, -height * 1.25 - 2, Math.max(8, item.width * viewport.scale) + 6, height * 1.75 + 4);
+            context.restore();
+            matches++;
+          }
+          const image = await output.embedPng(canvas.toDataURL('image/png'));
+          const size = page.getViewport({ scale: 1 });
+          output.addPage([size.width, size.height]).drawImage(image, { width: size.width, height: size.height });
+        } finally {
+          canvas.width = 0;
+          page.cleanup();
         }
-        const covered = new Set();
-        let cursor = 0;
-        for (let at = text.indexOf(needle); at >= 0; at = text.indexOf(needle, at + 1)) {
-          while (cursor < spans.length && spans[cursor].end <= at) cursor++;
-          for (let i = cursor; i < spans.length && spans[i].start < at + needle.length; i++) covered.add(spans[i].item);
-        }
-        for (const item of covered) {
-          const [a, b, c, d, x, y] = pdfjsLib.Util.transform(viewport.transform, item.transform);
-          const height = Math.max(8, Math.hypot(c, d));
-          context.save();
-          context.translate(x, y);
-          context.rotate(Math.atan2(b, a));
-          context.fillStyle = '#000';
-          context.fillRect(-3, -height * 1.25 - 2, Math.max(8, item.width * viewport.scale) + 6, height * 1.75 + 4);
-          context.restore();
-          matches++;
-        }
-        const image = await output.embedPng(canvas.toDataURL('image/png'));
-        const size = page.getViewport({ scale: 1 });
-        output.addPage([size.width, size.height]).drawImage(image, { width: size.width, height: size.height });
-        page.cleanup();
       }
       if (!matches) throw new Error('No searchable matches. Use the manual Redact tool for scanned text.');
       return { data: await output.save(), name: `${base}-redacted.pdf` };
@@ -199,7 +256,7 @@ export async function runAdvancedTool(id, files, options = {}) {
       const html = `<html><meta charset="utf-8"><body>${pages.map((page, index) => `<h2>Page ${index + 1}</h2><p>${page.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])}</p>`).join('')}</body></html>`;
       return { data: new Blob([html], { type: 'application/msword' }), name: `${base}.doc`, mime: 'application/msword' };
     }
-    return { data: new Blob([text], { type: 'text/plain;charset=utf-8' }), name: `${base}-${id === 'ocr' ? 'ocr' : 'text'}.txt`, mime: 'text/plain' };
+    return { data: new Blob([text], { type: 'text/plain;charset=utf-8' }), name: `${base}-text.txt`, mime: 'text/plain' };
   }
 
   if (id === 'grayscale') {
@@ -215,6 +272,7 @@ export async function runAdvancedTool(id, files, options = {}) {
   }
 
   if (id === 'compare') {
+    if (!files[1]) throw new Error('Choose two PDF files to compare.');
     const other = new Uint8Array(await files[1].arrayBuffer());
     const [left, right] = await Promise.all([extractText(bytes), extractText(other)]);
     const lines = [`PDF comparison`, `${file.name}: ${left.length} pages`, `${files[1].name}: ${right.length} pages`, ''];
@@ -231,16 +289,23 @@ export async function runAdvancedTool(id, files, options = {}) {
 
   const pdf = await PDFDocument.load(bytes, { ignoreEncryption: id === 'repair' });
   if (id === 'crop') {
-    const margin = Math.max(0, Number(options.margin) || 0);
-    pdf.getPages().forEach((page) => { const { width, height } = page.getSize(); page.setCropBox(margin, margin, Math.max(1, width - margin * 2), Math.max(1, height - margin * 2)); });
+    const requested = Math.max(0, Number(options.margin) || 0);
+    pdf.getPages().forEach((page) => {
+      const { width, height } = page.getSize();
+      const marginX = Math.min(requested, Math.max(0, (width - 1) / 2));
+      const marginY = Math.min(requested, Math.max(0, (height - 1) / 2));
+      page.setCropBox(marginX, marginY, Math.max(1, width - marginX * 2), Math.max(1, height - marginY * 2));
+    });
   } else if (id === 'metadata') {
     if (options.title) pdf.setTitle(options.title); if (options.author) pdf.setAuthor(options.author);
     if (options.subject) pdf.setSubject(options.subject); if (options.keywords) pdf.setKeywords(options.keywords.split(',').map((value) => value.trim()).filter(Boolean));
   } else if (id === 'header-footer') {
     const font = await pdf.embedFont(StandardFonts.Helvetica); const text = options.text || 'Document';
-    pdf.getPages().forEach((page, index) => { const { width, height } = page.getSize(); page.drawText(text.replace('{page}', String(index + 1)), { x: 36, y: options.position === 'header' ? height - 28 : 20, size: 10, font, color: rgb(0.25, 0.25, 0.25) }); });
+    pdf.getPages().forEach((page, index) => { const { width, height } = page.getSize(); page.drawText(text.replaceAll('{page}', String(index + 1)), { x: 36, y: options.position === 'header' ? height - 28 : 20, size: 10, font, color: rgb(0.25, 0.25, 0.25) }); });
   } else if (id === 'background') {
-    const color = (options.color || '#f5f1e8').replace('#', ''); const n = parseInt(color, 16);
+    const raw = String(options.color || '#f5f1e8').trim().replace(/^#/, '');
+    const hex = /^[0-9a-f]{3}$/i.test(raw) ? raw.replace(/(.)/g, '$1$1') : /^[0-9a-f]{6}$/i.test(raw) ? raw : 'f5f1e8';
+    const n = parseInt(hex, 16);
     const fill = rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
     const pages = [...pdf.getPages()];
     for (let i = 0; i < pages.length; i += 1) { const embedded = await pdf.embedPage(pages[i]); const { width, height } = pages[i].getSize(); const replacement = pdf.insertPage(i, [width, height]); replacement.drawRectangle({ x: 0, y: 0, width, height, color: fill }); replacement.drawPage(embedded); pdf.removePage(i + 1); }

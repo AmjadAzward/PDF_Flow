@@ -13,7 +13,8 @@ export default function ImagesToPdf({ scanMode = false }) {
   const [files, setFiles] = useState([]);
   const [message, setMessage] = useState(null);
   const [progress, setProgress] = useState(null);
-  const add = (list) => setFiles((current) => [...current, ...Array.from(list).filter((file) => ['image/jpeg', 'image/png'].includes(file.type))]);
+  const isSupportedImage = (file) => ['image/jpeg', 'image/png'].includes(file.type) || (!file.type && /\.(jpe?g|png)$/i.test(file.name));
+  const add = (list) => setFiles((current) => [...current, ...Array.from(list).filter(isSupportedImage)]);
   const create = async () => {
     setMessage('Building PDF…'); setProgress(0);
     try { downloadBytes(await imagesToPdf(files, (p) => setProgress(Math.round(p * 100))), 'images.pdf'); }

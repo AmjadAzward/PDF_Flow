@@ -9,7 +9,7 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-0369a1?style=for-the-badge&logo=tailwindcss&logoColor=white)
 ![PDF.js](https://img.shields.io/badge/PDF.js-c2410c?style=for-the-badge)
 
-[![Continuous integration](https://github.com/AmjadAzward/PDF_Flow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AmjadAzward/PDF_Flow/actions/workflows/ci.yml)
+[![Continuous integration](https://github.com/AmjadAzward/pdf-flow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AmjadAzward/pdf-flow/actions/workflows/ci.yml)
 ![Local processing](https://img.shields.io/badge/PDF_processing-In_your_browser-0f766e)
 ![Access](https://img.shields.io/badge/All_PDF_tools-No_account_required-6d28d9)
 
@@ -54,8 +54,8 @@ Redaction exports rebuild all pages as images. This removes selectable text and 
 Use Node.js 22 and npm. The public workspace runs without Supabase credentials.
 
 ```bash
-git clone https://github.com/AmjadAzward/PDF_Flow.git
-cd PDF_Flow
+git clone https://github.com/AmjadAzward/pdf-flow.git
+cd pdf-flow
 npm ci
 npm run dev
 ```

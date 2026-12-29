@@ -23,16 +23,25 @@ export default function Drafts() {
   }, []);
 
   const remove = async () => {
-    await removeDocument(deleting.id);
-    setDrafts((current) => current.filter((draft) => draft.id !== deleting.id));
-    setDeleting(null);
-    toast({ title: 'Draft permanently deleted from this browser' });
+    if (!deleting) return;
+    try {
+      await removeDocument(deleting.id);
+      setDrafts((current) => current.filter((draft) => draft.id !== deleting.id));
+      setDeleting(null);
+      toast({ title: 'Draft permanently deleted from this browser' });
+    } catch {
+      toast({ variant: 'destructive', title: 'Could not delete local draft' });
+    }
   };
 
   const clear = async () => {
-    await clearDocumentDrafts();
-    setDrafts([]); setClearOpen(false);
-    toast({ title: 'All local drafts deleted' });
+    try {
+      await clearDocumentDrafts();
+      setDrafts([]); setClearOpen(false);
+      toast({ title: 'All local drafts deleted' });
+    } catch {
+      toast({ variant: 'destructive', title: 'Could not clear local drafts' });
+    }
   };
 
   return <div className="min-h-screen bg-background"><SiteHeader /><main className="mx-auto max-w-5xl px-5 pb-24 pt-14">

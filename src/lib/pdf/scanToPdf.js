@@ -35,7 +35,11 @@ async function renderPage(page) {
   context.translate(canvas.width / 2, canvas.height / 2);
   context.rotate((page.rotation * Math.PI) / 180);
   context.drawImage(image, sx, sy, sw, sh, -sw * scale / 2, -sh * scale / 2, sw * scale, sh * scale);
-  return new Uint8Array(await (await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9))).arrayBuffer());
+  const blob = await new Promise((resolve, reject) => {
+    canvas.toBlob((result) => (result ? resolve(result) : reject(new Error('Failed to encode scanned page.'))), 'image/jpeg', 0.9);
+  });
+  canvas.width = 0;
+  return new Uint8Array(await blob.arrayBuffer());
 }
 
 export async function detectDocumentCrop(file) {
@@ -43,7 +47,8 @@ export async function detectDocumentCrop(file) {
   const size = 240;
   const scale = Math.min(size / image.naturalWidth, size / image.naturalHeight);
   const canvas = document.createElement('canvas');
-  canvas.width = Math.round(image.naturalWidth * scale); canvas.height = Math.round(image.naturalHeight * scale);
+  canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
   const context = canvas.getContext('2d', { willReadFrequently: true });
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
   const data = context.getImageData(0, 0, canvas.width, canvas.height).data;

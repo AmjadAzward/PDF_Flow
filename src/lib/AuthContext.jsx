@@ -34,18 +34,29 @@ export function AuthProvider({ children }) {
   }, [loadProfile]);
 
   useEffect(() => {
+    let active = true;
+    let pendingTimer;
     checkUserAuth();
     if (!supabase) return undefined;
     const { data } = supabase.auth.onAuthStateChange((event, nextSession) => {
       // checkUserAuth owns the initial session until its profile is ready.
       if (event === 'INITIAL_SESSION') return;
-      setIsLoadingAuth(true);
       setSession(nextSession);
-      loadProfile(nextSession?.user)
-        .catch(() => setProfile(null))
-        .finally(() => setIsLoadingAuth(false));
+      if (event === 'TOKEN_REFRESHED') return;
+      setIsLoadingAuth(true);
+      // Defer Supabase queries outside the auth callback to avoid JS v2 lock deadlocks.
+      window.clearTimeout(pendingTimer);
+      pendingTimer = window.setTimeout(() => {
+        loadProfile(nextSession?.user)
+          .catch(() => { if (active) setProfile(null); })
+          .finally(() => { if (active) setIsLoadingAuth(false); });
+      }, 0);
     });
-    return () => data.subscription.unsubscribe();
+    return () => {
+      active = false;
+      window.clearTimeout(pendingTimer);
+      data.subscription.unsubscribe();
+    };
   }, [checkUserAuth, loadProfile]);
 
   const logout = useCallback(async () => { await supabase?.auth.signOut(); setSession(null); setProfile(null); setDeviceAccessError(null); }, []);

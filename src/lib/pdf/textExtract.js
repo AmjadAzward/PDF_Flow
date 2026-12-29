@@ -52,9 +52,10 @@ function waitForObj(store, id, timeoutMs = 3000) {
   });
 }
 
-async function loadFontInfo(pdfDoc, page, fontId) {
+async function loadFontInfo(pdfDoc, srcId, page, fontId) {
   if (!fontId) return null;
-  if (fontInfoCache.has(fontId)) return fontInfoCache.get(fontId);
+  const cacheKey = `${srcId}:${fontId}`;
+  if (fontInfoCache.has(cacheKey)) return fontInfoCache.get(cacheKey);
   const font =
     (await waitForObj(pdfDoc?.commonObjs, fontId)) ||
     (await waitForObj(page.commonObjs, fontId)) ||
@@ -85,7 +86,7 @@ async function loadFontInfo(pdfDoc, page, fontId) {
       italic: !!font.italic || fb.italic,
     };
   }
-  fontInfoCache.set(fontId, info);
+  fontInfoCache.set(cacheKey, info);
   return info;
 }
 
@@ -170,7 +171,7 @@ export async function extractPageTextLines(pdfDoc, srcId, index) {
   }
   const fontInfoMap = new Map();
   if (fontIds.size) {
-    const infos = await Promise.all([...fontIds].map((id) => loadFontInfo(pdfDoc, page, id)));
+    const infos = await Promise.all([...fontIds].map((id) => loadFontInfo(pdfDoc, srcId, page, id)));
     [...fontIds].forEach((id, i) => fontInfoMap.set(id, infos[i]));
   }
 

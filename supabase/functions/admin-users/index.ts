@@ -11,8 +11,8 @@ Deno.serve(async (req) => {
     const authorization = req.headers.get('Authorization') || '';
     const admin = createClient(url, secret, { auth: { autoRefreshToken: false, persistSession: false } });
     const token = authorization.replace(/^Bearer\s+/i, '');
-    const { data: caller } = await admin.auth.getUser(token);
-    if (!caller.user) throw new Error('Unauthorized');
+    const { data: caller, error: authError } = await admin.auth.getUser(token);
+    if (authError || !caller?.user) throw new Error('Unauthorized');
     if (!hasSecondFactor(token, caller.user.id)) return json({ error: 'Admin verification required' }, 403);
     const { data: profile } = await admin.from('profiles').select('role,status').eq('id', caller.user.id).single();
     if (profile?.role !== 'admin' || profile?.status !== 'active') throw new Error('Admin access required');
@@ -48,9 +48,10 @@ Deno.serve(async (req) => {
     }
     if (body.action === 'update') {
       const { data: target } = await admin.from('profiles').select('role,starts_at,email,status').eq('id', body.id).single();
-      if (target?.role === 'admin') throw new Error('The owner admin account cannot be changed');
+      if (!target) throw new Error('Account not found');
+      if (target.role === 'admin') throw new Error('The owner admin account cannot be changed');
       const changes: Record<string, string> = {}; if (body.status) changes.status = body.status; if (body.full_name !== undefined) { const name = String(body.full_name).trim(); if (name.length < 2 || name.length > 100) throw new Error('Enter a valid full name'); changes.display_name = name; } if (body.mobile !== undefined) { const mobile = String(body.mobile).trim(); if (!/^\+[0-9]{1,4}\s[0-9]{6,14}$/.test(mobile)) throw new Error('Enter the mobile number with its country code'); changes.mobile = mobile; } if (body.email !== undefined) { const email = String(body.email).trim().toLowerCase(); if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error('Enter a valid email address'); changes.email = email; } await ensureUniqueContact(admin, changes.email, changes.mobile, body.id); if (changes.email) { const { error: authError } = await admin.auth.admin.updateUserById(body.id, { email: changes.email }); if (authError) throw authError; } if (body.password) { const password = String(body.password); const specialCount = (password.match(/[^A-Za-z0-9]/g) || []).length; if (password.length !== 10 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password) || specialCount !== 1) throw new Error('Password must be exactly 10 characters with letters, numbers, and one special character'); const { error: passwordError } = await admin.auth.admin.updateUserById(body.id, { password }); if (passwordError) throw passwordError; } if (body.starts_at && /^\d{4}-\d{2}-\d{2}$/.test(body.starts_at)) { changes.starts_at = body.starts_at; changes.expires_at = addDays(body.starts_at, 30); } if (body.expires_at) { const startDate = body.starts_at || target.starts_at; if (!/^\d{4}-\d{2}-\d{2}$/.test(body.expires_at) || body.expires_at <= startDate) throw new Error('Expiry date must be after the start date'); changes.expires_at = body.expires_at; }
-      const { error } = await admin.from('profiles').update(changes).eq('id', body.id); if (error) throw error;
+      if (Object.keys(changes).length) { const { error } = await admin.from('profiles').update(changes).eq('id', body.id); if (error) throw error; }
       if (body.status) await admin.auth.admin.updateUserById(body.id, { ban_duration: body.status === 'suspended' ? '876000h' : 'none' });
       await audit(admin, 'user.updated', caller.user.id, caller.user.email || '', body.id, changes.email || target.email, requestMeta, { fields: Object.keys(changes).filter((field) => field !== 'password') });
       if (body.password) await audit(admin, 'password.reset_by_admin', caller.user.id, caller.user.email || '', body.id, changes.email || target.email, requestMeta);
@@ -75,7 +76,7 @@ Deno.serve(async (req) => {
       await audit(admin, 'device.reset_by_admin', caller.user.id, caller.user.email || '', body.id, deviceProfile?.email || '', requestMeta, { previous_device: deviceProfile?.bound_device_label, previous_ip: deviceProfile?.bound_ip_address });
       return json({ ok: true });
     }
-    if (body.action === 'delete') { const { data: target } = await admin.from('profiles').select('role,email').eq('id', body.id).single(); if (target?.role === 'admin') throw new Error('The owner admin account cannot be deleted'); await audit(admin, 'user.deleted', caller.user.id, caller.user.email || '', body.id, target?.email || '', requestMeta); const { error } = await admin.auth.admin.deleteUser(body.id); if (error) throw error; return json({ ok: true }); }
+    if (body.action === 'delete') { const { data: target } = await admin.from('profiles').select('role,email').eq('id', body.id).single(); if (!target) throw new Error('Account not found'); if (target.role === 'admin') throw new Error('The owner admin account cannot be deleted'); const { error } = await admin.auth.admin.deleteUser(body.id); if (error) throw error; await audit(admin, 'user.deleted', caller.user.id, caller.user.email || '', body.id, target.email || '', requestMeta); return json({ ok: true }); }
     throw new Error('Unknown action');
   } catch (error) { return json({ error: error.message }, 400); }
 });

@@ -10,7 +10,7 @@ export async function rotatePdf(bytes, angle, onProgress) {
   const yieldToBrowser = createYielder();
   for (const [i, page] of pages.entries()) {
     const current = page.getRotation().angle || 0;
-    page.setRotation(degrees((current + angle) % 360));
+    page.setRotation(degrees((((current + angle) % 360) + 360) % 360));
     if (onProgress) onProgress((i + 1) / total);
     await yieldToBrowser();
   }

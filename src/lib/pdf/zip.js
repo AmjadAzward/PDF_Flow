@@ -27,6 +27,7 @@ export function createZip(files) {
     const local = new DataView(new ArrayBuffer(30));
     local.setUint32(0, 0x04034b50, true);
     local.setUint16(4, 20, true);
+    local.setUint16(6, 0x0800, true);
     local.setUint32(14, crc, true);
     local.setUint32(18, size, true);
     local.setUint32(22, size, true);
@@ -36,6 +37,7 @@ export function createZip(files) {
     cen.setUint32(0, 0x02014b50, true);
     cen.setUint16(4, 20, true);
     cen.setUint16(6, 20, true);
+    cen.setUint16(8, 0x0800, true);
     cen.setUint32(16, crc, true);
     cen.setUint32(20, size, true);
     cen.setUint32(24, size, true);
