@@ -8,6 +8,13 @@ import { queryClientInstance } from "@/lib/query-client";
 import DeploymentGate from "./components/DeploymentGate";
 import "./index.css";
 
+try {
+  const savedTheme = window.localStorage.getItem('pdf-flow-theme');
+  document.documentElement.classList.toggle('dark', savedTheme !== 'light');
+} catch {
+  document.documentElement.classList.add('dark');
+}
+
 const offlineHost = import.meta.env.PDF_FLOW_OFFLINE_HOST;
 const certificate = import.meta.env.PDF_FLOW_CERTIFICATE;
 const workspace = (
