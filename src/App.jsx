@@ -43,7 +43,7 @@ function BrowserTitle() {
       ? pathname.split('/').pop().split('-').map((word) => word.toUpperCase() === 'PDF' ? 'PDF' : word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
       : null;
     const title = pageTitles[pathname] || toolName || (pathname.startsWith('/editor/') ? 'PDF Editor' : 'Page Not Found');
-    document.title = `${title} - PdfFlow`;
+    document.title = `${title} | PdfFlow`;
   }, [pathname]);
   return null;
 }
