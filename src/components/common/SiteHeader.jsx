@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import ThemeToggle from '@/components/common/ThemeToggle';
 import Logo from '@/components/common/Logo';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Files, LogOut, Menu, Upload, UserRound, Users } from 'lucide-react';
+import { Files, LogOut, Menu, UserRound, Users } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
 import { cn } from '@/lib/utils';
 import {
@@ -96,14 +96,6 @@ export default function SiteHeader() {
         <div className="flex items-center gap-1.5">
           <ThemeToggle className="h-9 w-9 rounded-full border border-border/70 bg-card/70 text-foreground transition-colors hover:border-primary/40 hover:bg-accent" />
 
-          <Link
-            to="/#upload"
-            className="hidden h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-xs font-semibold text-background shadow-sm transition-all hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex dark:bg-primary dark:text-primary-foreground"
-          >
-            <Upload className="h-3.5 w-3.5" />
-            Open PDF
-          </Link>
-
           {isAuthenticated && (
             <>
               <DropdownMenu>
@@ -187,10 +179,6 @@ export default function SiteHeader() {
                   </DropdownMenuItem>
                 );
               })}
-              <DropdownMenuSeparator className="sm:hidden" />
-              <DropdownMenuItem onSelect={() => navigate('/#upload')} className="rounded-xl font-semibold text-primary sm:hidden dark:text-orange-400">
-                <Upload className="h-4 w-4" /> Open PDF
-              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
