@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import ThemeToggle from '@/components/common/ThemeToggle';
 import Logo from '@/components/common/Logo';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Files, LogOut, UserRound, Users } from 'lucide-react';
+import { Files, LogOut, Menu, Upload, UserRound, Users } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
+import { cn } from '@/lib/utils';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,12 +24,27 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
+const NAV_ITEMS = [
+  { label: 'Tools', to: '/#quick-tools', match: (pathname, hash) => pathname === '/' && hash === '#quick-tools' },
+  { label: 'Merge', to: '/merge', match: (pathname) => pathname === '/merge' },
+  { label: 'Split', to: '/split', match: (pathname) => pathname === '/split' },
+  { label: 'Compress', to: '/compress', match: (pathname) => pathname === '/compress' },
+  { label: 'Drafts', to: '/drafts', match: (pathname) => pathname === '/drafts' },
+];
+
 export default function SiteHeader() {
   const { isAdmin, isAuthenticated, logout } = useAuth();
   const [logoutOpen, setLogoutOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
-  const { pathname } = useLocation();
-  const isHome = pathname === '/';
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const handleLogout = async () => {
     await logout();
@@ -36,31 +52,57 @@ export default function SiteHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/65">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
-        <Link to="/" className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="PDF Flow home">
+    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5">
+      <div
+        className={cn(
+          'mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 rounded-2xl border px-3.5 transition-all duration-300 sm:px-4',
+          scrolled
+            ? 'border-border/80 bg-background/85 shadow-[0_12px_36px_-18px_hsl(var(--foreground)/0.22)] backdrop-blur-xl dark:bg-card/85 dark:shadow-[0_12px_36px_-18px_rgba(0,0,0,0.65)]'
+            : 'border-border/60 bg-background/70 shadow-[0_4px_20px_-14px_hsl(var(--foreground)/0.14)] backdrop-blur-lg dark:bg-card/60 dark:shadow-none'
+        )}
+      >
+        <Link
+          to="/"
+          className="shrink-0 rounded-xl p-1 transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label="PDF Flow home"
+        >
           <Logo />
         </Link>
 
-        <nav aria-label="Primary navigation" className="flex items-center gap-1.5">
-          {isHome && (
-            <a
-              href="#quick-tools"
-              className="hidden h-9 items-center rounded-xl px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:inline-flex"
-            >
-              All tools
-            </a>
-          )}
-          <Link
-            to="/drafts"
-            title="Recent drafts"
-            className="inline-flex h-9 items-center gap-2 rounded-xl border border-border/70 bg-card/80 px-3 text-sm font-medium text-foreground shadow-sm transition-all hover:border-primary/40 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <Files className="h-4 w-4 text-primary dark:text-orange-400" />
-            <span className="sr-only sm:not-sr-only">Drafts</span>
-          </Link>
+        <nav
+          aria-label="Primary navigation"
+          className="hidden items-center gap-0.5 rounded-full border border-border/60 bg-muted/60 p-1 md:flex dark:bg-background/50"
+        >
+          {NAV_ITEMS.map((item) => {
+            const active = item.match(pathname, hash);
+            return (
+              <Link
+                key={item.label}
+                to={item.to}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'inline-flex h-8 items-center rounded-full px-3.5 text-[13px] font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  active
+                    ? 'bg-card text-foreground shadow-sm ring-1 ring-border/70 dark:bg-card dark:text-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
 
-          <ThemeToggle className="h-9 w-9 rounded-xl border border-border/70 bg-card/80 shadow-sm hover:border-primary/40 hover:bg-accent" />
+        <div className="flex items-center gap-1.5">
+          <ThemeToggle className="h-9 w-9 rounded-full border border-border/70 bg-card/70 text-foreground transition-colors hover:border-primary/40 hover:bg-accent" />
+
+          <Link
+            to="/#upload"
+            className="hidden h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-xs font-semibold text-background shadow-sm transition-all hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex dark:bg-primary dark:text-primary-foreground"
+          >
+            <Upload className="h-3.5 w-3.5" />
+            Open PDF
+          </Link>
 
           {isAuthenticated && (
             <>
@@ -69,14 +111,14 @@ export default function SiteHeader() {
                   <button
                     type="button"
                     aria-label="My profile"
-                    className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm shadow-primary/25 transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="grid h-9 w-9 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm shadow-primary/25 transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <UserRound className="h-[18px] w-[18px]" />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" sideOffset={8} className="w-64 rounded-2xl p-2 shadow-xl">
+                <DropdownMenuContent align="end" sideOffset={10} className="w-60 rounded-2xl p-2 shadow-xl">
                   <DropdownMenuLabel className="flex items-center gap-3 py-2">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary dark:text-orange-400">
                       <UserRound className="h-4 w-4" />
                     </span>
                     <span className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -121,7 +163,37 @@ export default function SiteHeader() {
               </AlertDialog>
             </>
           )}
-        </nav>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                aria-label="Open navigation menu"
+                className="grid h-9 w-9 place-items-center rounded-full border border-border/70 bg-card/70 text-foreground transition-colors hover:border-primary/40 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+              >
+                <Menu className="h-4 w-4" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" sideOffset={10} className="w-52 rounded-2xl p-2 shadow-xl md:hidden">
+              {NAV_ITEMS.map((item) => {
+                const active = item.match(pathname, hash);
+                return (
+                  <DropdownMenuItem
+                    key={item.label}
+                    onSelect={() => navigate(item.to)}
+                    className={cn('rounded-xl', active && 'bg-accent font-semibold text-foreground')}
+                  >
+                    {item.label}
+                  </DropdownMenuItem>
+                );
+              })}
+              <DropdownMenuSeparator className="sm:hidden" />
+              <DropdownMenuItem onSelect={() => navigate('/#upload')} className="rounded-xl font-semibold text-primary sm:hidden dark:text-orange-400">
+                <Upload className="h-4 w-4" /> Open PDF
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
     </header>
   );
